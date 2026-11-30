@@ -7,7 +7,7 @@ import { apiRequest } from "@/lib/api";
 import { toInputNumber } from "@/lib/format";
 import { newId } from "@/lib/outbox";
 import type { Vehicle, VehicleSummary } from "@/lib/types";
-import { chipClass, errorTextClass, inputClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
+import { choiceClass, errorTextClass, inputClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
 import { parseVehicleInput, VEHICLE_KINDS, VEHICLE_NAME_MAX_LENGTH } from "@/lib/validation";
 
 type InitialState = "full" | "reserve" | "unknown";
@@ -82,7 +82,7 @@ export default function VehicleForm({ vehicle, submitLabel, onSaved, onCancel }:
               type="button"
               onClick={() => setKind(option)}
               aria-pressed={kind === option}
-              className={`${chipClass} ${kind === option ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface text-subtle"}`}
+              className={choiceClass(kind === option)}
             >
               {option}
             </button>
@@ -125,8 +125,8 @@ export default function VehicleForm({ vehicle, submitLabel, onSaved, onCancel }:
             {INITIAL_STATES.map((state) => (
               <label
                 key={state.value}
-                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
-                  initialState === state.value ? "border-primary bg-surface-muted" : "border-border-strong bg-surface"
+                className={`flex cursor-pointer items-start gap-3 rounded-tile border p-4 transition ${
+                  initialState === state.value ? "border-primary bg-primary-soft" : "border-border-strong bg-surface"
                 }`}
               >
                 <input

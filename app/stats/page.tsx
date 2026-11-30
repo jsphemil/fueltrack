@@ -79,7 +79,7 @@ export default function StatsPage() {
           {ownership && ownership.totalPaise > 0 ? (
             <section className={cardClass}>
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="font-semibold text-foreground">Cost of ownership</h2>
+                <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Cost of ownership</h2>
                 <span className="tabular text-sm text-muted">
                   {ownership.perKmPaise !== null ? `${formatMoney(ownership.perKmPaise)} per km, all in` : "Ride more to see per km"}
                 </span>
@@ -104,7 +104,7 @@ export default function StatsPage() {
 
           <div className="grid gap-5 lg:grid-cols-2">
             <section className={cardClass}>
-              <h2 className="font-semibold text-foreground">Mileage per cycle</h2>
+              <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Mileage per cycle</h2>
               {cycleData.length === 0 ? (
                 <p className={`mt-3 ${mutedTextClass}`}>Appears after two reserve marks (or two full tanks).</p>
               ) : (
@@ -114,7 +114,7 @@ export default function StatsPage() {
               )}
             </section>
             <section className={cardClass}>
-              <h2 className="font-semibold text-foreground">Spend per month</h2>
+              <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Spend per month</h2>
               {monthData.length === 0 ? (
                 <p className={`mt-3 ${mutedTextClass}`}>No fills yet.</p>
               ) : (
@@ -127,9 +127,9 @@ export default function StatsPage() {
 
           {stats.years.length > 0 ? (
             <section className={cardClass}>
-              <h2 className="font-semibold text-foreground">By year</h2>
+              <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">By year</h2>
               <div className="mt-3 overflow-x-auto">
-                <table className="tabular w-full min-w-[600px] text-left text-sm">
+                <table className="data-table tabular w-full min-w-[600px] text-left text-sm">
                   <thead className="text-muted">
                     <tr className="border-b border-border">
                       <th className="py-2 pr-4 font-medium">Year</th>
@@ -162,9 +162,9 @@ export default function StatsPage() {
 
           {stats.months.length > 0 ? (
             <section className={cardClass}>
-              <h2 className="font-semibold text-foreground">By month</h2>
+              <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">By month</h2>
               <div className="mt-3 overflow-x-auto">
-                <table className="tabular w-full min-w-[520px] text-left text-sm">
+                <table className="data-table tabular w-full min-w-[520px] text-left text-sm">
                   <thead className="text-muted">
                     <tr className="border-b border-border">
                       <th className="py-2 pr-4 font-medium">Month</th>
@@ -194,9 +194,9 @@ export default function StatsPage() {
 
           {vehicles.length > 1 ? (
             <section className={cardClass}>
-              <h2 className="font-semibold text-foreground">Compare vehicles</h2>
+              <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Compare vehicles</h2>
               <div className="mt-3 overflow-x-auto">
-                <table className="tabular w-full min-w-[480px] text-left text-sm">
+                <table className="data-table tabular w-full min-w-[480px] text-left text-sm">
                   <thead className="text-muted">
                     <tr className="border-b border-border">
                       <th className="py-2 pr-4 font-medium">Vehicle</th>

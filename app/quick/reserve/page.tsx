@@ -10,7 +10,7 @@ import { apiRequest } from "@/lib/api";
 import { useFuel } from "@/lib/fuel-context";
 import { formatTime } from "@/lib/format";
 import { newId, removeQueued, updateQueued } from "@/lib/outbox";
-import { cardClass, chipClass, errorTextClass, inputClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
+import { cardClass, choiceClass, errorTextClass, inputClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
 import { parseReserveInput } from "@/lib/validation";
 
 type Mark = { id: string; vehicleId: string; occurredAt: string };
@@ -141,7 +141,7 @@ function QuickReserve() {
                 key={item.id}
                 type="button"
                 onClick={() => void switchVehicle(item.id)}
-                className={`${chipClass} ${item.id === current?.vehicleId ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface text-subtle"}`}
+                className={choiceClass(item.id === current?.vehicleId)}
               >
                 {item.name}
               </button>

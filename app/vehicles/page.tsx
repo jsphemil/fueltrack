@@ -63,7 +63,7 @@ export default function VehiclesPage() {
 
       {mode?.type === "add" ? (
         <section className={cardClass}>
-          <h2 className="mb-4 text-lg font-semibold text-foreground">New vehicle</h2>
+          <h2 className="mb-4 font-display text-xl font-bold tracking-[-0.01em] text-foreground">New vehicle</h2>
           <VehicleForm
             onSaved={(vehicle) => {
               setActiveVehicleId(vehicle.id);
@@ -81,7 +81,7 @@ export default function VehiclesPage() {
           if (mode?.type === "edit" && mode.id === vehicle.id) {
             return (
               <section key={vehicle.id} className={cardClass}>
-                <h2 className="mb-4 text-lg font-semibold text-foreground">Edit {vehicle.name}</h2>
+                <h2 className="mb-4 font-display text-xl font-bold tracking-[-0.01em] text-foreground">Edit {vehicle.name}</h2>
                 <VehicleForm vehicle={vehicle} onSaved={() => { setMode(null); void refresh(); }} onCancel={() => setMode(null)} />
               </section>
             );
@@ -90,7 +90,7 @@ export default function VehiclesPage() {
             <section key={vehicle.id} className={`${cardClass} ${isActive ? "ring-2 ring-primary" : ""} ${vehicle.archived ? "opacity-60" : ""}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-foreground">{vehicle.name}</h2>
+                  <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">{vehicle.name}</h2>
                   <p className="text-sm text-muted">{vehicle.kind}{vehicle.archived ? " · Archived" : ""}</p>
                 </div>
                 {isActive ? <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Active</span> : null}

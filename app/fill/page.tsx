@@ -12,18 +12,18 @@ import { haptic } from "@/lib/motion";
 import { newId, queueEvent } from "@/lib/outbox";
 import type { FuelEvent, TimelineCycle } from "@/lib/types";
 import { amountFromVolume, litresToMl, priceFromAmount, rupeesToPaise, volumeFromAmount } from "@/lib/units";
-import { cardClass, dangerButtonClass, errorTextClass, inputClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
+import { cardClass, dangerButtonClass, errorTextClass, inputClass, primaryButtonClass, secondaryButtonClass, switchClass } from "@/lib/ui";
 import { parseFillInput } from "@/lib/validation";
 
 function Toggle({ checked, onChange, title, detail }: { checked: boolean; onChange: (value: boolean) => void; title: string; detail: string }) {
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-2xl border border-border-strong bg-surface p-4">
+    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-tile border border-card-border bg-surface p-4 shadow-card">
       <span>
-        <span className="block text-sm font-semibold text-foreground">{title}</span>
-        <span className="block text-xs text-muted">{detail}</span>
+        <span className="block text-base font-semibold leading-[22px] text-foreground">{title}</span>
+        <span className="block text-[13px] leading-[18px] text-muted">{detail}</span>
       </span>
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="peer sr-only" />
-      <span className="relative mt-0.5 h-7 w-12 shrink-0 rounded-full bg-border-strong transition peer-checked:bg-primary after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-surface after:transition peer-checked:after:translate-x-5" />
+      <input type="checkbox" role="switch" checked={checked} onChange={(event) => onChange(event.target.checked)} className="peer sr-only" />
+      <span className={switchClass} aria-hidden="true" />
     </label>
   );
 }
@@ -155,9 +155,9 @@ function FillForm() {
         actions={<Link href={editing ? "/history" : "/"} className={secondaryButtonClass}>Cancel</Link>}
       />
 
-      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {openReserve ? (
-          <section className="rounded-3xl border border-reserve/40 bg-reserve/10 p-5">
+          <section className="rounded-3xl bg-reserve-soft p-5">
             <p className="text-sm font-semibold text-foreground">
               You marked reserve at {formatTime(openReserve.occurredAt)} ({formatRelative(openReserve.occurredAt)})
             </p>
@@ -197,8 +197,8 @@ function FillForm() {
           </Field>
         ) : null}
 
-        <details className="rounded-2xl border border-border bg-surface p-4">
-          <summary className="cursor-pointer text-sm font-medium text-subtle">Date, time and note</summary>
+        <details className="rounded-3xl border border-card-border bg-surface px-5 py-4 shadow-card">
+          <summary className="flex min-h-6 cursor-pointer items-center text-base font-semibold text-foreground">Date, time and note</summary>
           <div className="mt-4 space-y-4">
             <Field label="Date and time">
               <input type="datetime-local" value={occurredAt} max={toDateTimeLocalValue(new Date())} onChange={(e) => { setOccurredAt(e.target.value); setTimeEdited(true); }} className={inputClass} />

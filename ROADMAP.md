@@ -42,7 +42,7 @@ ride before you hit reserve, from reserve moments, fills and odometer readings.
 * Home gauge, add fuel, one-tap reserve with odometer filled later (trip meter supported)
 * Offline reserve tap with sync when back online
 * History grouped by cycle, stats, vehicles, settings
-* Minimal neutral theme (greys, charcoal in dark mode) with one ocean-blue accent (#0077b6 light, #48cae4 dark), AA contrast; orange is kept for reserve and warnings only
+* Soft UI redesign from the Claude Design handoff (30 Nov 2026): ivory background, white cards with soft shadows, cobalt accent (#1F4FD8 light, #8FAEFF dark), Inter + Manrope, pill buttons and chips, switches, soft alerts, pill-highlighted tabs, redrawn gauge with the reserve zone to scale; AA in light and dark; orange for reserve and warnings only (replaced the minimal neutral theme)
 
 ### v2 Phone App
 
@@ -99,10 +99,6 @@ _Nothing in progress._
 ### Reminders
 
 * Background reminders with Web Push, so they arrive while the app is closed
-
-### Design
-
-* UI/UX redesign once the planned features are built, from the owner's reference images (30 Nov 2026): a soft, calm look with an ivory/off-white background, white cards with large radius and soft low shadows, cobalt blue as the one accent (mist grey, charcoal text), pill-shaped buttons (filled primary, white or outlined secondary, with icons), a pill-highlighted active tab in the bottom navigation, clear type scale, and soft success/info/warning/error alerts. Keep AA contrast, orange for reserve, and the existing layouts and flows
 
 ### AI (free, on-device)
 

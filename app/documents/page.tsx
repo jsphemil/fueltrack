@@ -10,7 +10,7 @@ import { useFuel } from "@/lib/fuel-context";
 import { DOCUMENT_LEADS } from "@/lib/preferences";
 import { formatDateOnly, formatExpiry } from "@/lib/format";
 import type { VehicleDocument } from "@/lib/types";
-import { cardClass, chipClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
+import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
 import { DOCUMENT_KINDS, NOTE_MAX_LENGTH, parseDocumentInput } from "@/lib/validation";
 
 const KIND_HINTS: Record<string, string> = {
@@ -60,7 +60,7 @@ function DocumentForm({ document, onDone }: { document?: VehicleDocument; onDone
                 if (option === "Licence") setVehicleId("");
               }}
               aria-pressed={kind === option}
-              className={`${chipClass} ${kind === option ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface text-subtle"}`}
+              className={choiceClass(kind === option)}
             >
               {option}
             </button>
@@ -99,9 +99,9 @@ function DocumentForm({ document, onDone }: { document?: VehicleDocument; onDone
 }
 
 const stageTone: Record<string, string> = {
-  expired: "bg-danger/15 text-danger",
-  "7": "bg-reserve/20 text-foreground",
-  "30": "bg-surface-muted text-foreground",
+  expired: "bg-danger-soft text-danger",
+  "7": "bg-reserve-soft text-on-reserve-soft",
+  "30": "bg-surface-muted text-subtle",
 };
 
 export default function DocumentsPage() {
@@ -135,7 +135,7 @@ export default function DocumentsPage() {
 
       {mode?.type === "add" ? (
         <section className={cardClass}>
-          <h2 className="mb-4 text-lg font-semibold text-foreground">New document</h2>
+          <h2 className="mb-4 font-display text-xl font-bold tracking-[-0.01em] text-foreground">New document</h2>
           <DocumentForm onDone={() => setMode(null)} />
         </section>
       ) : null}
@@ -152,7 +152,7 @@ export default function DocumentsPage() {
         if (mode?.type === "edit" && mode.id === document.id) {
           return (
             <section key={document.id} className={cardClass}>
-              <h2 className="mb-4 text-lg font-semibold text-foreground">Edit {document.kind}</h2>
+              <h2 className="mb-4 font-display text-xl font-bold tracking-[-0.01em] text-foreground">Edit {document.kind}</h2>
               <DocumentForm document={document} onDone={() => setMode(null)} />
             </section>
           );
@@ -164,7 +164,7 @@ export default function DocumentsPage() {
           <section key={document.id} className={cardClass}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-lg font-semibold text-foreground">{document.kind}</h2>
+                <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">{document.kind}</h2>
                 <p className="text-sm text-muted">{owner} · valid until {formatDateOnly(document.expiresOn)}</p>
                 {document.note ? <p className="mt-1 truncate text-sm text-subtle">{document.note}</p> : null}
               </div>

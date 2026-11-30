@@ -8,7 +8,7 @@ import { apiRequest } from "@/lib/api";
 import { useFuel } from "@/lib/fuel-context";
 import { formatDateOnly, formatMoney } from "@/lib/format";
 import type { Expense } from "@/lib/types";
-import { cardClass, chipClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
+import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
 import { EXPENSE_CATEGORIES, NOTE_MAX_LENGTH, parseExpenseInput } from "@/lib/validation";
 
 // Today's date on this phone as "YYYY-MM-DD".
@@ -48,7 +48,7 @@ function ExpenseForm({ vehicleId, expense, onSaved, onCancel }: ExpenseFormProps
             type="button"
             aria-pressed={category === option}
             onClick={() => setCategory(option)}
-            className={`${chipClass} ${category === option ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface text-subtle"}`}
+            className={choiceClass(category === option)}
           >
             {option}
           </button>
@@ -134,7 +134,7 @@ export default function ExpensesPage() {
 
       {adding ? (
         <section className={cardClass}>
-          <h2 className="mb-4 text-lg font-semibold text-foreground">New expense</h2>
+          <h2 className="mb-4 font-display text-xl font-bold tracking-[-0.01em] text-foreground">New expense</h2>
           <ExpenseForm
             key={activeVehicle.id}
             vehicleId={activeVehicle.id}
@@ -149,7 +149,7 @@ export default function ExpensesPage() {
 
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-foreground">All expenses</h2>
+          <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">All expenses</h2>
           {expenses.length > 0 ? <span className="tabular text-sm text-muted">Total {formatMoney(total, true)}</span> : null}
         </div>
         {expenses.length === 0 ? (

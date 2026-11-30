@@ -69,7 +69,7 @@ export function ThemeSelect() {
   if (!preference) return null;
 
   return (
-    <div className="inline-flex rounded-2xl border border-border-strong bg-surface-muted p-1" role="radiogroup" aria-label="Theme">
+    <div className="inline-flex gap-1 rounded-full bg-surface-muted p-1" role="radiogroup" aria-label="Theme">
       {(["light", "dark", "system"] as const).map((option) => (
         <button
           key={option}
@@ -77,8 +77,8 @@ export function ThemeSelect() {
           role="radio"
           aria-checked={preference === option}
           onClick={() => setPreference(option)}
-          className={`h-9 rounded-xl px-4 text-sm font-medium capitalize transition ${
-            preference === option ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+          className={`h-11 rounded-full px-4 text-sm font-semibold capitalize transition ${
+            preference === option ? "bg-surface text-foreground shadow-card" : "text-subtle hover:text-foreground"
           }`}
         >
           {option}

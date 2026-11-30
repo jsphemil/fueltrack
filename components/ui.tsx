@@ -2,15 +2,16 @@
 
 import type { ReactNode } from "react";
 
+import { CheckIcon, InfoIcon, ReserveIcon } from "@/components/Icons";
 import { useFuel } from "@/lib/fuel-context";
 import { removeQueued } from "@/lib/outbox";
-import { cardClass, chipClass, hintClass, labelClass } from "@/lib/ui";
+import { cardClass, choiceClass, hintClass, labelClass } from "@/lib/ui";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="page-title text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{title}</h1>
+        <h1 className="page-title font-display text-[26px] font-bold leading-8 tracking-[-0.015em] text-foreground">{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -22,7 +23,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 export function TextSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={cardClass}>
-      <h2 className="font-semibold text-foreground">{title}</h2>
+      <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">{title}</h2>
       <div className="mt-3 space-y-3 text-sm leading-relaxed text-subtle">{children}</div>
     </section>
   );
@@ -40,7 +41,7 @@ export function Bullets({ items }: { items: ReactNode[] }) {
 
 export function Page({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {
   return (
-    <div className={`stagger mx-auto w-full ${narrow ? "max-w-xl" : "max-w-5xl"} space-y-5 px-4 pt-6 sm:px-6 sm:pt-10`}>
+    <div className={`stagger mx-auto w-full ${narrow ? "max-w-xl" : "max-w-5xl"} space-y-4 px-4 pt-4 sm:px-6 sm:pt-10`}>
       {children}
     </div>
   );
@@ -66,36 +67,57 @@ export function Field({
   );
 }
 
+// Soft alerts: tinted fill, no border, a tinted icon so colour never stands alone.
 const noticeTones = {
-  info: "border-border bg-surface text-subtle",
-  reserve: "border-reserve/40 bg-reserve/10 text-foreground",
-  danger: "border-danger/40 bg-danger/10 text-foreground",
-  good: "border-good/40 bg-good/10 text-foreground",
+  info: { box: "bg-primary-soft", icon: "text-primary", Icon: InfoIcon },
+  reserve: { box: "bg-reserve-soft", icon: "text-reserve", Icon: ReserveIcon },
+  danger: { box: "bg-danger-soft", icon: "text-danger", Icon: InfoIcon },
+  good: { box: "bg-good-soft", icon: "text-good", Icon: CheckIcon },
 };
 
 export function Notice({
   tone = "info",
   children,
   action,
+  icon: CustomIcon,
 }: {
   tone?: keyof typeof noticeTones;
   children: ReactNode;
   action?: ReactNode;
+  icon?: (props: { size?: number; className?: string }) => ReactNode;
 }) {
+  const { box, icon, Icon } = noticeTones[tone];
+  const Shown = CustomIcon ?? Icon;
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm ${noticeTones[tone]}`}>
+    <div className={`flex flex-wrap items-center gap-3 rounded-alert px-4 py-3.5 text-sm leading-5 text-foreground ${box}`}>
+      <Shown size={20} className={`shrink-0 self-start ${icon}`} />
       <div className="min-w-0 flex-1">{children}</div>
       {action}
     </div>
   );
 }
 
-export function StatTile({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
+// "26.4 km/l" → 26.4 with a smaller "km/l" after it, as in the design's big figures.
+export function Figure({ value }: { value: ReactNode }) {
+  const match = typeof value === "string" ? /^(.*\d)\s+([^\d\s][^\d]*)$/.exec(value) : null;
+  if (!match) return <>{value}</>;
   return (
-    <div className="rounded-2xl border border-border/70 bg-surface p-4 transition-colors">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
-      <p className="tabular mt-1 text-xl font-semibold text-foreground">{value}</p>
-      {hint ? <p className="mt-0.5 text-xs text-muted">{hint}</p> : null}
+    <>
+      {match[1]}
+      <span className="ml-[3px] text-[0.6em] font-semibold tracking-normal opacity-80">{match[2]}</span>
+    </>
+  );
+}
+
+// Stat tile: radius 20, padding 16; label caps, value 28/34 bold tabular, sub 13/18.
+// tone "reserve" = the soft orange variant used while on reserve.
+export function StatTile({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "reserve" }) {
+  const reserve = tone === "reserve";
+  return (
+    <div className={`flex min-w-0 flex-col gap-1.5 rounded-tile p-4 ${reserve ? "bg-reserve-soft text-on-reserve-soft" : "border border-card-border bg-surface shadow-card"}`}>
+      <p className={`text-xs font-semibold uppercase tracking-[0.06em] ${reserve ? "" : "text-muted"}`}>{label}</p>
+      <p className={`tabular text-[28px] font-bold leading-[34px] tracking-[-0.01em] ${reserve ? "" : "text-foreground"}`}><Figure value={value} /></p>
+      {hint ? <p className={`tabular text-[13px] font-medium leading-[18px] ${reserve ? "" : "text-muted"}`}>{hint}</p> : null}
     </div>
   );
 }
@@ -117,9 +139,7 @@ export function VehicleChips() {
             role="tab"
             aria-selected={active}
             onClick={() => setActiveVehicleId(vehicle.id)}
-            className={`${chipClass} shrink-0 ${
-              active ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface text-subtle"
-            }`}
+            className={choiceClass(active)}
           >
             {vehicle.name}
           </button>
