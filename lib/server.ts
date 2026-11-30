@@ -7,6 +7,7 @@ import {
   calculateCycles,
   calculateGauge,
   mileageDrop,
+  outlierUsual,
   resolveReserveOdometer,
   serviceStatus,
   serviceUrgency,
@@ -150,7 +151,9 @@ export function summarizeVehicle(
 
 // History: events newest first, with the cycle each closing event completes.
 export function buildTimeline(vehicle: Vehicle, events: Event[]) {
-  const cycles = calculateCycles(toEngineVehicle(vehicle), events).map((cycle) => ({
+  const all = calculateCycles(toEngineVehicle(vehicle), events);
+  const usual = outlierUsual(all);
+  const cycles = all.map((cycle, index) => ({
     startId: cycle.start.id,
     endId: cycle.end.id,
     type: cycle.type,
@@ -160,6 +163,7 @@ export function buildTimeline(vehicle: Vehicle, events: Event[]) {
     kmPerL: cycle.kmPerL,
     status: cycle.status,
     approx: cycle.approx,
+    outlierUsualKmPerL: usual[index],
   }));
   return { events: sortEvents(events).reverse(), cycles };
 }

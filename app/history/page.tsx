@@ -36,17 +36,24 @@ function CycleBand({ cycle }: { cycle: TimelineCycle }) {
           ? "No fuel or distance recorded, not used"
           : null;
 
+  const outlier = ok && cycle.outlierUsualKmPerL !== null;
+
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm ${ok ? "bg-good/10" : "bg-surface-muted"}`}>
+    <div className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm ${outlier ? "bg-reserve/10" : ok ? "bg-good/10" : "bg-surface-muted"}`}>
       <span className="font-medium text-subtle">{CYCLE_TYPES[cycle.type]}</span>
       {ok ? (
         <span className="tabular font-semibold text-foreground">
-          {formatKm(cycle.distance)} · {formatLitres(cycle.burnedMl, 2)} · <span className="text-good">{formatKmPerL(cycle.kmPerL)}</span>
+          {formatKm(cycle.distance)} · {formatLitres(cycle.burnedMl, 2)} · <span className={outlier ? "text-reserve" : "text-good"}>{formatKmPerL(cycle.kmPerL)}</span>
           {cycle.approx ? <span className="font-normal text-muted"> (approx.)</span> : null}
         </span>
       ) : (
         <span className="text-muted">{message}</span>
       )}
+      {outlier ? (
+        <span className="w-full text-subtle">
+          Looks off: usually {formatKmPerL(cycle.outlierUsualKmPerL)}. Check the reserve marks at both ends.
+        </span>
+      ) : null}
     </div>
   );
 }

@@ -61,6 +61,7 @@ export type TimelineCycle = {
   kmPerL: number | null;
   status: Cycle["status"];
   approx: boolean;
+  outlierUsualKmPerL: number | null; // set when this cycle is 30%+ off the vehicle's usual km/l
 };
 
 export type ServiceItem = {

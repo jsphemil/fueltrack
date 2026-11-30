@@ -11,6 +11,7 @@ import {
   efficiency,
   isLowFuel,
   mileageDrop,
+  outlierUsual,
   addMonths,
   serviceStatus,
   serviceUrgency,
@@ -395,5 +396,33 @@ describe("resolveReserveOdometer", () => {
 
   it("falls back to the fill reading, marked approximate", () => {
     expect(resolveReserveOdometer(120000, null)).toEqual({ odometer: 120000, approx: true });
+  });
+});
+
+describe("outlierUsual", () => {
+  // Reserve → reserve cycles at the given km/l, 300 km each.
+  function cyclesAt(...kmPerL: number[]) {
+    const events: EngineEvent[] = [reserve(0, 1000)];
+    kmPerL.forEach((rate, index) => {
+      events.push(fill(index * 3, 1000 + index * 300, 300 / rate), reserve(index * 3 + 2, 1300 + index * 300));
+    });
+    return calculateCycles(noTank, events);
+  }
+
+  it("needs three valid cycles before it can tell which one is off", () => {
+    expect(outlierUsual(cyclesAt(16.9, 32.7))).toEqual([null, null]);
+  });
+
+  it("flags a cycle 30%+ off the median of the others", () => {
+    expect(outlierUsual(cyclesAt(16.9, 32.7, 31, 33))).toEqual([32.7, null, null, null]);
+  });
+
+  it("leaves normal spread alone", () => {
+    expect(outlierUsual(cyclesAt(28, 32.7, 31, 35))).toEqual([null, null, null, null]);
+  });
+
+  it("ignores cycles that are not valid", () => {
+    const cycles = calculateCycles(noTank, [reserve(0, 1000), reserve(1, 1100), fill(2, 1100, 3), reserve(3, 1400)]);
+    expect(outlierUsual(cycles)).toEqual([null, null]);
   });
 });
