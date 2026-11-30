@@ -26,6 +26,17 @@ export function choiceClass(selected: boolean) {
   return `${chipClass} ${selected ? "border-primary bg-primary-soft font-semibold text-on-primary-soft" : "border-border-strong bg-surface text-foreground"}`;
 }
 
+// 44 × 44 ghost icon button (always give it an aria-label).
+export const iconButtonClass =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-subtle transition hover:bg-surface-muted hover:text-foreground active:bg-surface-3 focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--background),0_0_0_6px_var(--focus)]";
+// Small info chip (h 26).
+export const tagClass = "inline-flex h-[26px] items-center gap-1 rounded-full px-2.5 text-[13px] font-semibold";
+
+// Switch track drawn after a visually hidden <input type="checkbox" role="switch" className="peer sr-only">:
+// 52 x 32, 2 px outline; off = small grey thumb, on = cobalt track with a 24 px thumb.
+export const switchClass =
+  "relative h-8 w-[52px] shrink-0 rounded-full border-2 border-border-strong bg-surface-muted transition peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:shadow-[0_0_0_3px_var(--surface),0_0_0_6px_var(--focus)] after:absolute after:left-1 after:top-1/2 after:h-4 after:w-4 after:-translate-y-1/2 after:rounded-full after:bg-muted after:transition-all peer-checked:after:left-[20px] peer-checked:after:h-6 peer-checked:after:w-6 peer-checked:after:bg-primary-foreground";
+
 export const errorTextClass = "text-sm font-medium text-danger";
 export const successTextClass = "text-sm font-medium text-good";
 export const mutedTextClass = "text-sm text-muted";

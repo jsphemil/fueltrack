@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
-import { FuelIcon, OdometerIcon, ReserveIcon } from "@/components/Icons";
+import { AlertIcon, FuelIcon, OdometerIcon, PencilIcon, ReserveIcon, TrashIcon } from "@/components/Icons";
 import { Notice, Page, PageHeader, SyncStatus, VehicleChips } from "@/components/ui";
 import { apiRequest } from "@/lib/api";
 import { useFuel } from "@/lib/fuel-context";
 import { formatDateTime, formatKm, formatKmPerL, formatLitres, formatMoney, toInputNumber } from "@/lib/format";
 import type { FuelEvent, TimelineCycle } from "@/lib/types";
-import { cardClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
+import { cardClass, errorTextClass, iconButtonClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, tagClass } from "@/lib/ui";
 import { STARTING_POINT_LABEL } from "@/lib/labels";
 
 const KIND_META = {
-  FILL: { icon: FuelIcon, label: "Fuel", tone: "bg-primary text-primary-foreground" },
-  RESERVE: { icon: ReserveIcon, label: "Reserve", tone: "bg-reserve/15 text-reserve" },
+  FILL: { icon: FuelIcon, label: "Fuel", tone: "bg-primary-soft text-on-primary-soft" },
+  RESERVE: { icon: ReserveIcon, label: "Reserve", tone: "bg-reserve-soft text-reserve" },
   ODOMETER: { icon: OdometerIcon, label: "Odometer", tone: "bg-surface-muted text-subtle" },
 } as const;
 
@@ -39,20 +39,30 @@ function CycleBand({ cycle }: { cycle: TimelineCycle }) {
   const outlier = ok && cycle.outlierUsualKmPerL !== null;
 
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm ${outlier ? "bg-reserve/10" : ok ? "bg-good/10" : "bg-surface-muted"}`}>
-      <span className="font-medium text-subtle">{CYCLE_TYPES[cycle.type]}</span>
+    <div
+      className={`tabular flex flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-alert px-4 py-3 text-sm font-medium ${
+        outlier ? "bg-reserve-soft text-on-reserve-soft" : "bg-surface-muted text-subtle"
+      }`}
+    >
+      <span>{CYCLE_TYPES[cycle.type]}</span>
       {ok ? (
-        <span className="tabular font-semibold text-foreground">
-          {formatKm(cycle.distance)} · {formatLitres(cycle.burnedMl, 2)} · <span className={outlier ? "text-reserve" : "text-good"}>{formatKmPerL(cycle.kmPerL)}</span>
-          {cycle.approx ? <span className="font-normal text-muted"> (approx.)</span> : null}
+        <span className={outlier ? "font-semibold" : "font-semibold text-foreground"}>
+          {formatKm(cycle.distance)} · {formatLitres(cycle.burnedMl, 2)} ·{" "}
+          <span className={outlier ? "font-bold" : "font-bold text-primary"}>{formatKmPerL(cycle.kmPerL)}</span>
+          {cycle.approx ? <span className="font-normal opacity-80"> (approx.)</span> : null}
         </span>
       ) : (
         <span className="text-muted">{message}</span>
       )}
       {outlier ? (
-        <span className="w-full text-subtle">
-          Looks off: usually {formatKmPerL(cycle.outlierUsualKmPerL)}. Check the reserve marks at both ends.
-        </span>
+        <>
+          <span className={`${tagClass} ml-auto bg-surface`}>
+            <AlertIcon size={14} /> Looks off
+          </span>
+          <span className="w-full pt-1.5 font-normal">
+            Usually {formatKmPerL(cycle.outlierUsualKmPerL)}. Check the reserve marks at both ends.
+          </span>
+        </>
       ) : null}
     </div>
   );
@@ -76,6 +86,9 @@ function EventRow({ event, onChanged }: { event: FuelEvent; onChanged: () => voi
         ? isStart ? "On reserve (starting point)" : "Went on reserve"
         : "Odometer reading";
 
+  // For screen readers on the icon buttons, e.g. "Edit Went on reserve, 30 Nov 2026, 9:51 am".
+  const label = `${title}, ${formatDateTime(event.occurredAt)}`;
+
   async function saveReading(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
     const result = await apiRequest(`/api/events/${event.id}`, {
@@ -96,42 +109,48 @@ function EventRow({ event, onChanged }: { event: FuelEvent; onChanged: () => voi
   }
 
   return (
-    <div className="flex gap-3 py-3">
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${meta.tone}`}>
+    <div className="flex gap-3.5 py-3">
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] ${meta.tone}`}>
         <Icon size={20} />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="tabular font-semibold text-foreground">{title}</p>
-            <p className="tabular text-sm text-muted">
+            <p className="tabular text-base font-semibold leading-[22px] text-foreground">{title}</p>
+            <p className="tabular text-sm leading-5 text-muted">
               {formatDateTime(event.occurredAt)}
               {event.odometer !== null ? ` · ${event.odometerApprox ? "≈ " : ""}${formatKm(event.odometer, 1)}` : ""}
               {event.kind === "FILL" && event.pricePaise ? ` · ${formatMoney(event.pricePaise)}/L` : ""}
             </p>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              {event.fullTank && !isStart ? <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-subtle">Full tank</span> : null}
-              {needsReading ? <span className="rounded-full bg-reserve/15 px-2 py-0.5 text-xs font-semibold text-reserve">Needs odometer</span> : null}
-              {event.odometerApprox ? <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs text-muted">Approximate reading</span> : null}
-              {event.note && !isStart ? <span className="text-xs text-muted">{event.note}</span> : null}
+              {event.fullTank && !isStart ? <span className={`${tagClass} bg-surface-muted text-subtle`}>Full tank</span> : null}
+              {needsReading ? <span className={`${tagClass} bg-reserve-soft text-on-reserve-soft`}>Needs odometer</span> : null}
+              {event.odometerApprox ? <span className={`${tagClass} bg-surface-muted text-subtle`}>Approximate reading</span> : null}
+              {event.note && !isStart ? <span className="self-center text-[13px] text-muted">{event.note}</span> : null}
             </div>
           </div>
           {!editing ? (
-            <div className="flex gap-2">
+            <div className="-mr-2 -mt-1.5 flex">
               {event.kind === "FILL" && !isStart ? (
-                <Link href={`/fill?edit=${event.id}&vehicle=${event.vehicleId}`} className={`${secondaryButtonClass} ${smallButtonClass}`}>Edit</Link>
+                <Link href={`/fill?edit=${event.id}&vehicle=${event.vehicleId}`} aria-label={`Edit ${label}`} className={iconButtonClass}>
+                  <PencilIcon size={20} />
+                </Link>
               ) : event.kind !== "FILL" ? (
-                <button type="button" onClick={() => setEditing(true)} className={`${secondaryButtonClass} ${smallButtonClass}`}>Edit</button>
+                <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${label}`} className={iconButtonClass}>
+                  <PencilIcon size={20} />
+                </button>
               ) : null}
-              <button type="button" onClick={() => void remove()} className={`${secondaryButtonClass} ${smallButtonClass} text-danger!`}>Delete</button>
+              <button type="button" onClick={() => void remove()} aria-label={`Delete ${label}`} className={`${iconButtonClass} hover:text-danger!`}>
+                <TrashIcon size={20} />
+              </button>
             </div>
           ) : null}
         </div>
         {editing ? (
           <form onSubmit={saveReading} className="mt-3 flex gap-2" noValidate>
-            <input type="number" inputMode="decimal" min="0" step="0.1" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Odometer in km" className={`${inputClass} h-10! tabular`} aria-label="Odometer in km" />
-            <button type="submit" className={`${primaryButtonClass} h-10!`}>Save</button>
-            {!needsReading ? <button type="button" onClick={() => setEditing(false)} className={`${secondaryButtonClass} h-10!`}>Cancel</button> : null}
+            <input type="number" inputMode="decimal" min="0" step="0.1" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Odometer in km" className={`${inputClass} h-11!`} aria-label="Odometer in km" />
+            <button type="submit" className={`${primaryButtonClass} h-11!`}>Save</button>
+            {!needsReading ? <button type="button" onClick={() => setEditing(false)} className={`${secondaryButtonClass} h-11!`}>Cancel</button> : null}
           </form>
         ) : null}
         {error ? <p className={`mt-1 ${errorTextClass}`}>{error}</p> : null}

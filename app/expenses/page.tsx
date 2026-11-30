@@ -134,7 +134,7 @@ export default function ExpensesPage() {
 
       {adding ? (
         <section className={cardClass}>
-          <h2 className="mb-4 text-lg font-semibold text-foreground">New expense</h2>
+          <h2 className="mb-4 font-display text-xl font-bold tracking-[-0.01em] text-foreground">New expense</h2>
           <ExpenseForm
             key={activeVehicle.id}
             vehicleId={activeVehicle.id}
@@ -149,7 +149,7 @@ export default function ExpensesPage() {
 
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-foreground">All expenses</h2>
+          <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">All expenses</h2>
           {expenses.length > 0 ? <span className="tabular text-sm text-muted">Total {formatMoney(total, true)}</span> : null}
         </div>
         {expenses.length === 0 ? (

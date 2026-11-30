@@ -47,7 +47,7 @@ const FREE_DB_BYTES = 500 * 1024 * 1024;
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className={cardClass}>
-      <h2 className="font-semibold text-foreground">{title}</h2>
+      <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -115,7 +115,7 @@ export default function AdminPage() {
 
       <Card title="Users">
         <div className="-mx-2 overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left text-sm">
+          <table className="data-table w-full min-w-[560px] text-left text-sm">
             <thead className="text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-2 py-2 font-medium">Email</th>

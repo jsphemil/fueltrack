@@ -10,7 +10,7 @@ import { apiRequest } from "@/lib/api";
 import { clearFuelCache, useFuel } from "@/lib/fuel-context";
 import { DOCUMENT_LEADS, isDefaultPreferences, type DocumentLead, type Preferences } from "@/lib/preferences";
 import { supabase } from "@/lib/supabase";
-import { cardClass, dangerButtonClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, successTextClass } from "@/lib/ui";
+import { cardClass, dangerButtonClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, successTextClass, switchClass } from "@/lib/ui";
 import { MAX_LOW_FUEL_KM, parseLowFuelInput, parseProfileInput, PROFILE_NAME_MAX_LENGTH } from "@/lib/validation";
 
 const HOME_TILES: Array<{ key: keyof Preferences & `show${string}`; label: string }> = [
@@ -57,7 +57,7 @@ function ImportPreview({ result, busy, onConfirm, onCancel }: { result: ImportRe
   }
 
   return (
-    <div className="mt-4 rounded-2xl border border-border p-4 text-sm">
+    <div className="mt-4 rounded-alert border border-border p-4 text-sm">
       <p className="font-semibold text-foreground">Ready to import {summary.entries} {summary.entries === 1 ? "entry" : "entries"}</p>
       <ul className="tabular mt-2 space-y-1 text-subtle">
         {summary.vehicles.filter((vehicle) => vehicle.entries > 0).map((vehicle) => (
@@ -209,7 +209,7 @@ export default function SettingsPage() {
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
       <section className={cardClass}>
-        <h2 className="font-semibold text-foreground">Profile</h2>
+        <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Profile</h2>
         <form onSubmit={saveName} className="mt-4 flex gap-2" noValidate>
           <div className="flex-1">
             <Field label="Name">
@@ -222,7 +222,7 @@ export default function SettingsPage() {
       </section>
 
       <section className={cardClass}>
-        <h2 className="font-semibold text-foreground">Low-fuel reminder</h2>
+        <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Low-fuel reminder</h2>
         <p className={`mt-2 ${mutedTextClass}`}>
           {me?.lowFuelKm != null ? `On: notifies when about ${me.lowFuelKm} km are left to reserve.` : "Off."} Checked when you open the app, once per tank on this phone. Allowing notifications here also turns on oil change reminders.
         </p>
@@ -241,20 +241,22 @@ export default function SettingsPage() {
       </section>
 
       <section className={cardClass}>
-        <h2 className="font-semibold text-foreground">Home and reminders</h2>
+        <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Home and reminders</h2>
         <p className={`mt-2 ${mutedTextClass}`}>Saved to your account, so it follows you to other devices.</p>
         <fieldset className="mt-4">
           <legend className="mb-2 block text-sm font-medium text-subtle">Show on Home</legend>
-          <div className="space-y-3">
+          <div className="space-y-1">
             {HOME_TILES.map((tile) => (
-              <label key={tile.key} className="flex cursor-pointer items-center gap-3 text-sm text-foreground">
+              <label key={tile.key} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-base font-medium text-foreground">
+                {tile.label}
                 <input
                   type="checkbox"
+                  role="switch"
                   checked={preferences[tile.key]}
                   onChange={(event) => void changePreferences({ [tile.key]: event.target.checked })}
-                  className="h-5 w-5 accent-current"
+                  className="peer sr-only"
                 />
-                {tile.label}
+                <span className={switchClass} aria-hidden="true" />
               </label>
             ))}
           </div>
@@ -279,18 +281,18 @@ export default function SettingsPage() {
       </section>
 
       <section className={cardClass}>
-        <h2 className="font-semibold text-foreground">Guide</h2>
+        <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Guide</h2>
         <p className={`mt-2 ${mutedTextClass}`}>How the estimates work and how to keep them accurate.</p>
         <Link href="/guide" className={`${secondaryButtonClass} mt-4`}>Read the guide</Link>
       </section>
 
       <section className={cardClass}>
-        <h2 className="font-semibold text-foreground">Appearance</h2>
+        <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Appearance</h2>
         <div className="mt-4"><ThemeSelect /></div>
       </section>
 
       <section className={cardClass}>
-        <h2 className="font-semibold text-foreground">Install on your phone</h2>
+        <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Install on your phone</h2>
         <p className={`mt-2 ${mutedTextClass}`}>
           In Chrome, open the menu and choose <strong>Add to Home screen</strong> (Safari: Share → Add to Home Screen).
           Then long-press the FuelTrack icon for the <strong>On reserve</strong> shortcut.
@@ -298,7 +300,7 @@ export default function SettingsPage() {
       </section>
 
       <section className={cardClass}>
-        <h2 className="font-semibold text-foreground">Your data</h2>
+        <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Your data</h2>
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" onClick={() => void exportCsv()} className={secondaryButtonClass}>Export CSV</button>
           <label className={`${secondaryButtonClass} cursor-pointer`}>

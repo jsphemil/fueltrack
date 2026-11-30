@@ -125,8 +125,8 @@ export default function VehicleForm({ vehicle, submitLabel, onSaved, onCancel }:
             {INITIAL_STATES.map((state) => (
               <label
                 key={state.value}
-                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
-                  initialState === state.value ? "border-primary bg-surface-muted" : "border-border-strong bg-surface"
+                className={`flex cursor-pointer items-start gap-3 rounded-tile border p-4 transition ${
+                  initialState === state.value ? "border-primary bg-primary-soft" : "border-border-strong bg-surface"
                 }`}
               >
                 <input

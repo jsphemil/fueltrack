@@ -284,3 +284,11 @@ body {
   50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--reserve) 0%, transparent); }
 }
 .reserve-glow { animation: reserve-glow 1.8s ease-in-out infinite; }
+
+/* Data tables (Stats, Admin): caps headers, hairline rows, numbers right-aligned.
+   Plain CSS sits outside Tailwind's layers, so it wins over the cells' utility classes. */
+.data-table { font-variant-numeric: tabular-nums; }
+.data-table th { padding: 0 0 10px; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); text-align: left; }
+.data-table td { padding: 12px 0; border-top: 1px solid var(--border); }
+.data-table td:first-child { font-weight: 600; }
+.data-table :is(th, td):not(:first-child) { padding-left: 16px; text-align: right; white-space: nowrap; }

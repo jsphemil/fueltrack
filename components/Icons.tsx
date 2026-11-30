@@ -73,6 +73,15 @@ export const BookIcon = (props: IconProps) => (
 export const AdminIcon = (props: IconProps) => (
   <Icon {...props}><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></Icon>
 );
+export const PencilIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="m13.5 6.5 4 4" /></Icon>
+);
+export const TrashIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></Icon>
+);
+export const AlertIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M12 3 2 20h20z" /><path d="M12 9v5M12 17h.01" /></Icon>
+);
 export const MapPinIcon = (props: IconProps) => (
   <Icon {...props}><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></Icon>
 );

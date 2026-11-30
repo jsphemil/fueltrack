@@ -342,7 +342,7 @@ export default function ServicePage() {
 
       {mode?.type === "log" ? (
         <section className={cardClass}>
-          <h2 className="mb-4 text-lg font-semibold text-foreground">Log a visit</h2>
+          <h2 className="mb-4 font-display text-xl font-bold tracking-[-0.01em] text-foreground">Log a visit</h2>
           <RecordForm
             key={`${mode.kind}:${mode.issueId ?? ""}`}
             vehicle={activeVehicle}
@@ -359,7 +359,7 @@ export default function ServicePage() {
 
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-foreground">Open issues</h2>
+          <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Open issues</h2>
           {mode?.type !== "issue" ? (
             <button type="button" onClick={() => setMode({ type: "issue" })} className={`${secondaryButtonClass} ${smallButtonClass}`}>Add issue</button>
           ) : null}
@@ -388,7 +388,7 @@ export default function ServicePage() {
 
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-foreground">What to service</h2>
+          <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">What to service</h2>
           {mode?.type !== "add" ? (
             <button type="button" onClick={() => setMode({ type: "add" })} className={`${secondaryButtonClass} ${smallButtonClass}`}>Add item</button>
           ) : null}
@@ -412,7 +412,7 @@ export default function ServicePage() {
                       {intervalText(status)} · last at {formatKm(status.lastOdometer)}, {formatDateOnly(status.lastDate)}
                     </p>
                   </div>
-                  <span className={`tabular shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${status.due ? "bg-reserve/20 text-foreground" : "bg-surface-muted text-muted"}`}>
+                  <span className={`tabular shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${status.due ? "bg-reserve-soft text-on-reserve-soft" : "bg-surface-muted text-subtle"}`}>
                     {formatServiceDue(status)}
                   </span>
                 </div>
@@ -428,7 +428,7 @@ export default function ServicePage() {
 
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-foreground">History</h2>
+          <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">History</h2>
           {records.length > 0 ? (
             <span className="tabular text-right text-xs text-muted">
               Maintenance {formatMoney(costOf("MAINTENANCE"), true)} · Repair {formatMoney(costOf("REPAIR"), true)}
@@ -464,7 +464,7 @@ export default function ServicePage() {
               <li key={record.id} className="flex items-start justify-between gap-3 py-4">
                 <div className="min-w-0">
                   <p className="font-medium text-foreground">
-                    <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${record.kind === "REPAIR" ? "bg-reserve/20" : "bg-surface-muted"}`}>{KIND_LABELS[record.kind]}</span>
+                    <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${record.kind === "REPAIR" ? "bg-reserve-soft text-on-reserve-soft" : "bg-surface-muted text-subtle"}`}>{KIND_LABELS[record.kind]}</span>
                     {[...record.issues.map((issue) => issue.title), ...record.items.map((item) => item.name)].join(", ") || (record.kind === "REPAIR" ? "Repair" : "Service")}
                   </p>
                   <p className="tabular text-xs text-muted">
