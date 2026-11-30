@@ -63,6 +63,7 @@ ride before you hit reserve, from reserve moments, fills and odometer readings.
 * Issues and repairs: note problems, keep them open until a repair visit fixes them. Visits are Maintenance or Repair, with separate cost totals and a history filter
 * Expenses by category (parts, insurance, tax/RC, parking, toll, wash, accessories, fine, other) and a cost of ownership on Stats with an all-in cost per km
 * Service visits and expenses can be edited after saving
+* Yearly summary on Stats: distance, mileage, fills, litres, fuel spend and an all-in cost (fuel, service visits and expenses) per calendar year
 
 ### Usability
 
@@ -86,7 +87,7 @@ _Nothing in progress._
 
 ### Vehicle Manager
 
-* Yearly summary (km, spend, mileage) and CSV import to restore a backup
+* CSV import to restore a backup
 * Full JSON export (vehicles, events, documents, service, issues, expenses, preferences)
 * JSON import to restore that export (preview and confirm, no duplicates on repeat import)
 

@@ -1,4 +1,4 @@
-import { calculateStats, ownershipCost } from "@/lib/engine";
+import { addYearlyCosts, calculateStats, ownershipCost } from "@/lib/engine";
 import { prisma } from "@/lib/prisma";
 import { getOwnedVehicle, getVehicleEvents, jsonError, toEngineVehicle, withUser } from "@/lib/server";
 
@@ -21,9 +21,15 @@ export async function GET(request: Request, context: Context) {
     const tzOffset = parseTimezoneOffset(new URL(request.url).searchParams.get("tzOffset"));
     const stats = calculateStats(toEngineVehicle(vehicle), await getVehicleEvents(id), tzOffset);
 
-    const [services, expenses] = await Promise.all([
+    const [services, expenses, serviceDates, expenseDates] = await Promise.all([
       prisma.serviceRecord.groupBy({ by: ["kind"], where: { vehicleId: id }, _sum: { costPaise: true } }),
       prisma.expense.groupBy({ by: ["category"], where: { vehicleId: id }, _sum: { amountPaise: true } }),
+      prisma.serviceRecord.findMany({ where: { vehicleId: id, costPaise: { not: null } }, select: { occurredOn: true, costPaise: true } }),
+      prisma.expense.findMany({ where: { vehicleId: id }, select: { occurredOn: true, amountPaise: true } }),
+    ]);
+    stats.years = addYearlyCosts(stats.years, [
+      ...serviceDates.map((row) => ({ on: row.occurredOn, paise: row.costPaise ?? 0 })),
+      ...expenseDates.map((row) => ({ on: row.occurredOn, paise: row.amountPaise })),
     ]);
     const serviceCost = (kind: string) => services.find((row) => row.kind === kind)?._sum.costPaise ?? 0;
     const ownership = ownershipCost(

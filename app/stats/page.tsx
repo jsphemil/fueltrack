@@ -125,6 +125,41 @@ export default function StatsPage() {
             </section>
           </div>
 
+          {stats.years.length > 0 ? (
+            <section className={cardClass}>
+              <h2 className="font-semibold text-foreground">By year</h2>
+              <div className="mt-3 overflow-x-auto">
+                <table className="tabular w-full min-w-[600px] text-left text-sm">
+                  <thead className="text-muted">
+                    <tr className="border-b border-border">
+                      <th className="py-2 pr-4 font-medium">Year</th>
+                      <th className="py-2 pr-4 font-medium">Distance</th>
+                      <th className="py-2 pr-4 font-medium">Mileage</th>
+                      <th className="py-2 pr-4 font-medium">Fills</th>
+                      <th className="py-2 pr-4 font-medium">Litres</th>
+                      <th className="py-2 pr-4 font-medium">Fuel</th>
+                      <th className="py-2 font-medium">All-in</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-foreground">
+                    {stats.years.map((year) => (
+                      <tr key={year.year} className="border-b border-border last:border-0">
+                        <td className="py-2 pr-4 font-medium">{year.year}</td>
+                        <td className="py-2 pr-4">{year.distance > 0 ? formatKm(year.distance) : "—"}</td>
+                        <td className="py-2 pr-4">{formatKmPerL(year.kmPerL)}</td>
+                        <td className="py-2 pr-4">{year.fills}</td>
+                        <td className="py-2 pr-4">{formatLitres(year.volumeMl, 1)}</td>
+                        <td className="py-2 pr-4">{formatMoney(year.spendPaise, true)}</td>
+                        <td className="py-2">{formatMoney(year.allInPaise, true)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className={`mt-3 ${mutedTextClass}`}>All-in adds service visits and expenses dated that year to fuel.</p>
+            </section>
+          ) : null}
+
           {stats.months.length > 0 ? (
             <section className={cardClass}>
               <h2 className="font-semibold text-foreground">By month</h2>

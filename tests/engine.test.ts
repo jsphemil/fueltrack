@@ -18,6 +18,7 @@ import {
   kmPerDay,
   monthKey,
   ownershipCost,
+  addYearlyCosts,
   resolveReserveOdometer,
   sortEvents,
   type EngineEvent,
@@ -424,5 +425,37 @@ describe("outlierUsual", () => {
   it("ignores cycles that are not valid", () => {
     const cycles = calculateCycles(noTank, [reserve(0, 1000), reserve(1, 1100), fill(2, 1100, 3), reserve(3, 1400)]);
     expect(outlierUsual(cycles)).toEqual([null, null]);
+  });
+});
+
+describe("yearly summary", () => {
+  // Day 0 is 1 Aug 2026; day 154 is 2 Jan 2027.
+  const events = [
+    reserve(0, 1000), fill(0, 1000, 8, { rupees: 800 }),
+    reserve(4, 1400), fill(4, 1400, 10, { rupees: 1000 }), // 400 km / 8 L = 50, ends 2026
+    reserve(154, 1700), // 300 km / 10 L = 30, ends 2027
+  ];
+
+  it("adds up each calendar year, newest first, with distance-weighted mileage", () => {
+    const stats = calculateStats(noTank, events, 0, at(154, 3));
+    expect(stats.years).toEqual([
+      { year: "2027", fills: 0, spendPaise: 0, volumeMl: 0, distance: 3000, kmPerL: 30, allInPaise: 0 },
+      { year: "2026", fills: 2, spendPaise: 180000, volumeMl: 18000, distance: 5000, kmPerL: 50, allInPaise: 180000 },
+    ]);
+  });
+
+  it("adds service and expense costs to all-in by their date's year", () => {
+    const { years } = calculateStats(noTank, events, 0, at(154, 3));
+    const withCosts = addYearlyCosts(years, [
+      { on: new Date("2027-03-01T00:00:00Z"), paise: 50000 },
+      { on: "2026-12-31", paise: 20000 },
+      { on: "2025-06-01", paise: 1000 },
+    ]);
+    expect(withCosts.map((year) => [year.year, year.spendPaise, year.allInPaise])).toEqual([
+      ["2027", 0, 50000],
+      ["2026", 180000, 200000],
+      ["2025", 0, 1000],
+    ]);
+    expect(years[1].allInPaise).toBe(180000); // input left unchanged
   });
 });
