@@ -71,6 +71,7 @@ ride before you hit reserve, from reserve moments, fills and odometer readings.
 * Find nearest petrol pump button on Home while on reserve (opens Maps, no location permission)
 * Phone navigation: top bar (menu button, title, vehicle switcher), menu with every screen, 4 bottom tabs, slide transitions (clipped so pages always fit the screen), haptics; on desktop, Sign out at the top right
 * Gauge confidence tip under the confidence label: what to log (odometer, reserve cycles) to reach high confidence
+* Home "Average mileage" tile (was "Recent mileage"): says how many cycles it averages and shows the latest cycle's km/l, matching History
 
 ---
 
@@ -92,6 +93,7 @@ _Nothing in progress._
 
 * Default fill entry: choose whether Add fuel starts from amount or litres
 * Currency, km or miles, litres or US gallons (display only; storage stays in exact metric units)
+* Flag a cycle whose mileage is far from the vehicle's others ("looks off, check the reserve marks")
 
 ### Reminders
 

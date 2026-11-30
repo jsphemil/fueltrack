@@ -276,9 +276,15 @@ export default function HomePage() {
             ) : null}
             {preferences.showRecentMileage ? (
             <StatTile
-              label="Recent mileage"
+              label="Average mileage"
               value={formatKmPerL(gauge.efficiency)}
-              hint={gauge.validCycles > 0 ? `${gauge.validCycles} reserve cycle${gauge.validCycles === 1 ? "" : "s"}` : "Needs 2 reserve marks"}
+              hint={
+                gauge.recentCycles > 1
+                  ? `Last ${gauge.recentCycles} cycles · latest ${formatKmPerL(gauge.latestEfficiency)}`
+                  : gauge.recentCycles === 1
+                    ? "1 reserve cycle"
+                    : "Needs 2 reserve marks"
+              }
             />
             ) : null}
             {preferences.showLifetime ? <StatTile label="Lifetime" value={formatKmPerL(gauge.lifetimeEfficiency)} hint="Distance-weighted" /> : null}

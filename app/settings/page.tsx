@@ -16,7 +16,7 @@ import { MAX_LOW_FUEL_KM, parseLowFuelInput, parseProfileInput, PROFILE_NAME_MAX
 const HOME_TILES: Array<{ key: keyof Preferences & `show${string}`; label: string }> = [
   { key: "showLastFill", label: "Last fill" },
   { key: "showReserveRange", label: "Range on reserve" },
-  { key: "showRecentMileage", label: "Recent mileage" },
+  { key: "showRecentMileage", label: "Average mileage" },
   { key: "showLifetime", label: "Lifetime mileage" },
 ];
 
