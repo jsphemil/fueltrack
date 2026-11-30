@@ -229,7 +229,9 @@ export type GaugeStatus =
 
 export type Gauge = {
   status: GaugeStatus;
-  efficiency: number | null; // km/l used for the estimate
+  efficiency: number | null; // km/l used for the estimate (last RECENT_CYCLES valid cycles)
+  latestEfficiency: number | null; // km/l of the latest valid cycle (as shown in History)
+  recentCycles: number; // valid cycles behind `efficiency`
   lifetimeEfficiency: number | null;
   odometer: OdometerEstimate;
   kmToReserve: number | null; // km
@@ -260,6 +262,8 @@ export function calculateGauge(
   const base: Gauge = {
     status: "no-data",
     efficiency: eff,
+    latestEfficiency: efficiency(cycles, 1),
+    recentCycles: Math.min(validCycles, RECENT_CYCLES),
     lifetimeEfficiency: lifetime,
     odometer,
     kmToReserve: null,

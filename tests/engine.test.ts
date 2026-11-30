@@ -158,6 +158,12 @@ describe("calculateGauge", () => {
     expect(gauge).toMatchObject({ status: "ok", efficiency: 50, kmToReserve: 300, reserveAtOdometer: 17000 });
   });
 
+  it("reports the latest cycle next to the recent average", () => {
+    // 400 km / 8 L = 50, then 200 km / 6 L = 33.33 → average 600 km / 14 L = 42.86
+    const gauge = calculateGauge(tank, [...calibrated(), reserve(6, 1600)], at(6, 1));
+    expect(gauge).toMatchObject({ efficiency: 42.86, latestEfficiency: 33.33, recentCycles: 2, validCycles: 2 });
+  });
+
   it("subtracts distance ridden since the last reading", () => {
     const gauge = calculateGauge(tank, [...calibrated(), odo(5, 1500)], at(5, 3));
     // 6 L − 100 km / 50 = 4 L above reserve → 200 km
