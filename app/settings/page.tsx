@@ -20,6 +20,61 @@ const HOME_TILES: Array<{ key: keyof Preferences & `show${string}`; label: strin
   { key: "showLifetime", label: "Lifetime mileage" },
 ];
 
+type ImportResult = {
+  summary: { entries: number; duplicates: number; vehicles: Array<{ name: string; isNew: boolean; entries: number }>; errorCount: number };
+  errors: Array<{ line: number; error: string }>;
+  imported: boolean;
+};
+
+function ImportPreview({ result, busy, onConfirm, onCancel }: { result: ImportResult; busy: boolean; onConfirm: () => void; onCancel: () => void }) {
+  const { summary, errors } = result;
+  const skipped = summary.duplicates > 0 ? `${summary.duplicates} already in your account, skipped.` : null;
+
+  if (errors.length > 0) {
+    return (
+      <div className="mt-4 space-y-2">
+        <Notice tone="danger" action={<button type="button" onClick={onCancel} className={secondaryButtonClass}>Close</button>}>
+          Nothing was imported. Fix {summary.errorCount === 1 ? "this line" : `these ${summary.errorCount} lines`} in the file and try again.
+        </Notice>
+        <ul className="tabular space-y-1 text-sm text-subtle">
+          {errors.map((item, index) => (
+            <li key={index}>{item.line > 0 ? `Line ${item.line}: ` : ""}{item.error}</li>
+          ))}
+          {summary.errorCount > errors.length ? <li>...and {summary.errorCount - errors.length} more.</li> : null}
+        </ul>
+      </div>
+    );
+  }
+
+  if (summary.entries === 0) {
+    return (
+      <div className="mt-4">
+        <Notice action={<button type="button" onClick={onCancel} className={secondaryButtonClass}>Close</button>}>
+          Nothing new to import. {skipped}
+        </Notice>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 rounded-2xl border border-border p-4 text-sm">
+      <p className="font-semibold text-foreground">Ready to import {summary.entries} {summary.entries === 1 ? "entry" : "entries"}</p>
+      <ul className="tabular mt-2 space-y-1 text-subtle">
+        {summary.vehicles.filter((vehicle) => vehicle.entries > 0).map((vehicle) => (
+          <li key={vehicle.name}>
+            {vehicle.name}: {vehicle.entries} {vehicle.entries === 1 ? "entry" : "entries"}{vehicle.isNew ? " (new vehicle)" : ""}
+          </li>
+        ))}
+      </ul>
+      {skipped ? <p className={`mt-2 ${mutedTextClass}`}>{skipped}</p> : null}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" disabled={busy} onClick={onConfirm} className={primaryButtonClass}>{busy ? "Importing..." : "Import"}</button>
+        <button type="button" disabled={busy} onClick={onCancel} className={secondaryButtonClass}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const router = useRouter();
   const { me, refresh, preferences, savePreferences } = useFuel();
@@ -30,6 +85,10 @@ export default function SettingsPage() {
   const nameValue = name ?? me?.name ?? "";
   const [lowFuel, setLowFuel] = useState<string | null>(null);
   const [reminderMessage, setReminderMessage] = useState("");
+  const [importCsv, setImportCsv] = useState<string | null>(null);
+  const [importResult, setImportResult] = useState<ImportResult | null>(null);
+  const [importMessage, setImportMessage] = useState("");
+  const [importing, setImporting] = useState(false);
   const lowFuelValue = lowFuel ?? (me?.lowFuelKm != null ? String(me.lowFuelKm) : "30");
 
   async function saveReminder(lowFuelKm: string | null) {
@@ -77,6 +136,40 @@ export default function SettingsPage() {
     link.download = `fueltrack-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  // Preview first (confirm: false), then import the same text once the user confirms.
+  async function runImport(csv: string, confirm: boolean) {
+    setError("");
+    setImportMessage("");
+    setImporting(true);
+    const result = await apiRequest<ImportResult>("/api/import", { method: "POST", body: { csv, confirm } });
+    setImporting(false);
+    if (!result.ok) return setError(result.error);
+    if (result.data.imported) {
+      const { entries, vehicles } = result.data.summary;
+      setImportCsv(null);
+      setImportResult(null);
+      setImportMessage(
+        `Imported ${entries} ${entries === 1 ? "entry" : "entries"}.` +
+          (vehicles.some((vehicle) => vehicle.isNew && vehicle.entries > 0) ? " Set the type and tank size of new vehicles in Vehicles." : "")
+      );
+      await refresh();
+      return;
+    }
+    setImportCsv(csv);
+    setImportResult(result.data);
+  }
+
+  async function chooseImportFile(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 2_000_000) return setError("The file is too large (2 MB at most).");
+    await runImport(await file.text(), false);
+  }
+
+  function cancelImport() {
+    setImportCsv(null);
+    setImportResult(null);
   }
 
   async function deleteAll() {
@@ -208,8 +301,23 @@ export default function SettingsPage() {
         <h2 className="font-semibold text-foreground">Your data</h2>
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" onClick={() => void exportCsv()} className={secondaryButtonClass}>Export CSV</button>
+          <label className={`${secondaryButtonClass} cursor-pointer`}>
+            {importing && !importResult ? "Reading..." : "Import CSV"}
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              disabled={importing}
+              onChange={(event) => {
+                void chooseImportFile(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+          </label>
           <button type="button" onClick={() => void signOut()} className={secondaryButtonClass}>Sign out</button>
         </div>
+        {importMessage ? <p className={`mt-3 ${successTextClass}`}>{importMessage}</p> : null}
+        {importResult ? <ImportPreview result={importResult} busy={importing} onConfirm={() => importCsv && void runImport(importCsv, true)} onCancel={cancelImport} /> : null}
         <div className="mt-6 border-t border-border pt-5">
           <p className={mutedTextClass}>Delete all vehicles and entries. Your login stays.</p>
           <button type="button" disabled={busy} onClick={() => void deleteAll()} className={`${dangerButtonClass} mt-3`}>

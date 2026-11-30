@@ -64,6 +64,7 @@ ride before you hit reserve, from reserve moments, fills and odometer readings.
 * Expenses by category (parts, insurance, tax/RC, parking, toll, wash, accessories, fine, other) and a cost of ownership on Stats with an all-in cost per km
 * Service visits and expenses can be edited after saving
 * Yearly summary on Stats: distance, mileage, fills, litres, fuel spend and an all-in cost (fuel, service visits and expenses) per calendar year
+* CSV import in Settings restores an Export CSV file: preview first, all or nothing on bad rows, entries already there are skipped, missing vehicles are created (type Other, start at the earliest reading)
 
 ### Usability
 
@@ -87,7 +88,6 @@ _Nothing in progress._
 
 ### Vehicle Manager
 
-* CSV import to restore a backup
 * Full JSON export (vehicles, events, documents, service, issues, expenses, preferences)
 * JSON import to restore that export (preview and confirm, no duplicates on repeat import)
 
@@ -99,6 +99,10 @@ _Nothing in progress._
 ### Reminders
 
 * Background reminders with Web Push, so they arrive while the app is closed
+
+### Design
+
+* UI/UX redesign once the planned features are built, from the owner's reference images (30 Nov 2026): a soft, calm look with an ivory/off-white background, white cards with large radius and soft low shadows, cobalt blue as the one accent (mist grey, charcoal text), pill-shaped buttons (filled primary, white or outlined secondary, with icons), a pill-highlighted active tab in the bottom navigation, clear type scale, and soft success/info/warning/error alerts. Keep AA contrast, orange for reserve, and the existing layouts and flows
 
 ### AI (free, on-device)
 
