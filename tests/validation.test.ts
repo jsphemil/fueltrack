@@ -223,6 +223,11 @@ describe("parseDocumentInput", () => {
 });
 
 describe("parsePreferencesInput", () => {
+  it("accepts amount or litres for Add fuel and rejects anything else", () => {
+    expect(parsePreferencesInput({ preferences: { fillEntry: "litres" } })).toEqual({ ok: true, value: { fillEntry: "litres" } });
+    expect(parsePreferencesInput({ preferences: { fillEntry: "gallons" } })).toEqual({ ok: false, error: "Choose amount or litres" });
+  });
+
   it("accepts a partial change, and null to reset", () => {
     expect(parsePreferencesInput({ preferences: { showLifetime: false, documentLead: "late" } })).toEqual({ ok: true, value: { showLifetime: false, documentLead: "late" } });
     expect(parsePreferencesInput({ preferences: {} })).toEqual({ ok: true, value: {} });

@@ -8,9 +8,9 @@ import { ThemeSelect } from "@/components/ThemeToggle";
 import { Field, Notice, Page, PageHeader } from "@/components/ui";
 import { apiRequest } from "@/lib/api";
 import { clearFuelCache, useFuel } from "@/lib/fuel-context";
-import { DOCUMENT_LEADS, isDefaultPreferences, type DocumentLead, type Preferences } from "@/lib/preferences";
+import { DOCUMENT_LEADS, isDefaultPreferences, type DocumentLead, type FillEntry, type Preferences } from "@/lib/preferences";
 import { supabase } from "@/lib/supabase";
-import { cardClass, dangerButtonClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, successTextClass, switchClass } from "@/lib/ui";
+import { cardClass, choiceClass, dangerButtonClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, successTextClass, switchClass } from "@/lib/ui";
 import { MAX_LOW_FUEL_KM, parseLowFuelInput, parseProfileInput, PROFILE_NAME_MAX_LENGTH } from "@/lib/validation";
 
 const HOME_TILES: Array<{ key: keyof Preferences & `show${string}`; label: string }> = [
@@ -262,6 +262,23 @@ export default function SettingsPage() {
           </div>
         </fieldset>
         <div className="mt-5">
+          <fieldset className="mb-5">
+            <legend className="mb-2 block text-sm font-medium text-subtle">Add fuel starts from</legend>
+            <div className="flex flex-wrap gap-2">
+              {([["amount", "Amount (₹)"], ["litres", "Litres"]] as Array<[FillEntry, string]>).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={preferences.fillEntry === value}
+                  onClick={() => void changePreferences({ fillEntry: value })}
+                  className={choiceClass(preferences.fillEntry === value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className={`mt-1.5 ${mutedTextClass}`}>The other one is calculated from the price per litre.</p>
+          </fieldset>
           <Field label="Remind me about documents">
             <select value={preferences.documentLead} onChange={(event) => void changePreferences({ documentLead: event.target.value as DocumentLead })} className={inputClass}>
               {(Object.keys(DOCUMENT_LEADS) as DocumentLead[]).map((key) => (
