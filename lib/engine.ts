@@ -624,3 +624,26 @@ export function mileageDrop(cycles: Cycle[]): MileageDrop | null {
 
   return { recent, usual, dropPercent: Math.round(((usual - recent) / usual) * 100), cycleId: latest[latest.length - 1].end.id };
 }
+
+// --- Outlier cycles ---------------------------------------------------------------
+
+export const OUTLIER_MIN_CYCLES = 3; // a cycle plus at least two others to compare with
+export const OUTLIER_THRESHOLD = 0.3;
+
+function median(values: number[]) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+// For each cycle, the vehicle's usual km/l (median of its other valid cycles) when the
+// cycle is 30%+ away from it, else null. Usually a reserve mark logged early or late.
+// Flag only: flagged cycles still count in every average and estimate.
+export function outlierUsual(cycles: Cycle[]): Array<number | null> {
+  const valid = cycles.filter((cycle) => cycle.status === "ok" && cycle.kmPerL !== null);
+  return cycles.map((cycle) => {
+    if (!valid.includes(cycle) || valid.length < OUTLIER_MIN_CYCLES) return null;
+    const usual = median(valid.filter((other) => other !== cycle).map((other) => other.kmPerL as number));
+    return Math.abs((cycle.kmPerL as number) - usual) / usual >= OUTLIER_THRESHOLD ? round(usual) : null;
+  });
+}
