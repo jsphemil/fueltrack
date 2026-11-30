@@ -10,7 +10,7 @@ import { useFuel } from "@/lib/fuel-context";
 import { DOCUMENT_LEADS } from "@/lib/preferences";
 import { formatDateOnly, formatExpiry } from "@/lib/format";
 import type { VehicleDocument } from "@/lib/types";
-import { cardClass, chipClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
+import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
 import { DOCUMENT_KINDS, NOTE_MAX_LENGTH, parseDocumentInput } from "@/lib/validation";
 
 const KIND_HINTS: Record<string, string> = {
@@ -60,7 +60,7 @@ function DocumentForm({ document, onDone }: { document?: VehicleDocument; onDone
                 if (option === "Licence") setVehicleId("");
               }}
               aria-pressed={kind === option}
-              className={`${chipClass} ${kind === option ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface text-subtle"}`}
+              className={choiceClass(kind === option)}
             >
               {option}
             </button>

@@ -8,7 +8,7 @@ import { apiRequest } from "@/lib/api";
 import { useFuel } from "@/lib/fuel-context";
 import { formatDateOnly, formatMoney } from "@/lib/format";
 import type { Expense } from "@/lib/types";
-import { cardClass, chipClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
+import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
 import { EXPENSE_CATEGORIES, NOTE_MAX_LENGTH, parseExpenseInput } from "@/lib/validation";
 
 // Today's date on this phone as "YYYY-MM-DD".
@@ -48,7 +48,7 @@ function ExpenseForm({ vehicleId, expense, onSaved, onCancel }: ExpenseFormProps
             type="button"
             aria-pressed={category === option}
             onClick={() => setCategory(option)}
-            className={`${chipClass} ${category === option ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface text-subtle"}`}
+            className={choiceClass(category === option)}
           >
             {option}
           </button>

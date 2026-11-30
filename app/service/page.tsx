@@ -8,7 +8,7 @@ import { apiRequest } from "@/lib/api";
 import { useFuel } from "@/lib/fuel-context";
 import { formatDateOnly, formatKm, formatMoney, formatServiceDue, toInputNumber } from "@/lib/format";
 import type { OpenIssue, ServiceKind, ServiceRecord, ServiceStatus, VehicleSummary } from "@/lib/types";
-import { cardClass, chipClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
+import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
 import { ISSUE_TITLE_MAX_LENGTH, NOTE_MAX_LENGTH, parseIssueInput, parseServiceItemInput, parseServiceRecordInput, SERVICE_NAME_MAX_LENGTH } from "@/lib/validation";
 
 // Typical intervals for a commuter bike; the owner's manual wins.
@@ -30,7 +30,7 @@ function localToday() {
 const KIND_LABELS: Record<ServiceKind, string> = { MAINTENANCE: "Maintenance", REPAIR: "Repair" };
 
 function chipStyle(selected: boolean) {
-  return `${chipClass} ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface text-subtle"}`;
+  return choiceClass(selected);
 }
 
 function toggle(ids: string[], id: string) {
@@ -120,7 +120,7 @@ function ItemForm({ vehicle, item, onDone }: { vehicle: VehicleSummary; item?: S
                 setIntervalKm(String(preset.intervalKm));
                 setIntervalMonths(preset.intervalMonths !== null ? String(preset.intervalMonths) : "");
               }}
-              className={`${chipClass} ${name === preset.name ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface text-subtle"}`}
+              className={choiceClass(name === preset.name)}
             >
               {preset.name}
             </button>

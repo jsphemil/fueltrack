@@ -4,8 +4,8 @@ import Link from "next/link";
 import { FormEvent, useState, type ReactNode } from "react";
 
 import Gauge from "@/components/Gauge";
-import { OdometerIcon } from "@/components/Icons";
-import { Notice, Page, StatTile, SyncStatus, VehicleChips } from "@/components/ui";
+import { MapPinIcon, OdometerIcon, WrenchIcon } from "@/components/Icons";
+import { Figure, Notice, Page, StatTile, SyncStatus, VehicleChips } from "@/components/ui";
 import { confidenceTip, daysUntil, documentStage } from "@/lib/engine";
 import { useFuel } from "@/lib/fuel-context";
 import { DOCUMENT_LEADS } from "@/lib/preferences";
@@ -17,6 +17,9 @@ import { cardClass, errorTextClass, inputClass, primaryButtonClass, secondaryBut
 import { parseOdometerInput } from "@/lib/validation";
 
 const confidenceLabel = { high: "High confidence", medium: "Medium confidence", low: "Low confidence" };
+const chipClass = "tabular inline-flex h-8 items-center rounded-full px-3 text-sm font-medium";
+// Small pill button for the action inside a notice.
+const noticeActionClass = `${secondaryButtonClass} h-10! px-3.5! text-sm! shadow-none!`;
 
 // Counts up from 0 on first show, then glides to new values.
 function KmCounter({ km }: { km: number }) {
@@ -29,6 +32,8 @@ function GaugeCard({ vehicle }: { vehicle: VehicleSummary }) {
   const onReserve = gauge.status === "on-reserve";
   // Shown only alongside the confidence label.
   const tip = gauge.status === "ok" || onReserve ? confidenceTip(gauge) : null;
+  const reserveShare =
+    vehicle.reserveMl !== null && vehicle.tankCapacityMl !== null ? vehicle.reserveMl / vehicle.tankCapacityMl : null;
   const fraction =
     gauge.fillPercent !== null && vehicle.reserveMl !== null && vehicle.tankCapacityMl !== null
       ? (gauge.fuelAboveReserveMl ?? 0) / (vehicle.tankCapacityMl - vehicle.reserveMl)
@@ -54,30 +59,34 @@ function GaugeCard({ vehicle }: { vehicle: VehicleSummary }) {
   }
 
   return (
-    <section className={`${cardClass} flex flex-col items-center justify-center text-center`}>
-      <Gauge fraction={fraction} onReserve={onReserve} id={vehicle.id} />
-      <p className={`tabular -mt-1 text-5xl font-semibold tracking-tighter ${onReserve ? "text-reserve" : "text-foreground"}`}>{headline}</p>
-      <p className="mt-1 max-w-xs text-sm text-muted">{caption}</p>
-      <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs">
-        {gauge.efficiency !== null ? (
-          <span className="rounded-full bg-surface-muted px-3 py-1 font-medium text-subtle">{formatKmPerL(gauge.efficiency)}</span>
-        ) : null}
+    <section aria-label="Fuel level" className={`${cardClass} flex flex-col items-center justify-center pb-[22px] text-center`}>
+      <Gauge fraction={fraction} onReserve={onReserve} reserveShare={reserveShare} id={vehicle.id} />
+      <p
+        className={`tabular mt-1 font-display text-[40px] font-extrabold leading-[44px] tracking-[-0.02em] ${
+          onReserve ? "text-reserve" : gauge.status === "ok" ? "text-primary" : "text-foreground"
+        }`}
+      >
+        {headline}
+      </p>
+      <p className="mt-1 max-w-xs text-sm text-subtle">{caption}</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        {gauge.efficiency !== null ? <span className={`${chipClass} bg-surface-muted text-subtle`}>{formatKmPerL(gauge.efficiency)}</span> : null}
         {gauge.status === "ok" || onReserve ? (
-          <span className="rounded-full bg-surface-muted px-3 py-1 font-medium text-subtle">{confidenceLabel[gauge.confidence]}</span>
+          <span className={`${chipClass} bg-primary-soft text-on-primary-soft`}>{confidenceLabel[gauge.confidence]}</span>
         ) : null}
         {gauge.fillPercent !== null ? (
-          <span className="rounded-full bg-surface-muted px-3 py-1 font-medium text-subtle">~{gauge.fillPercent}% tank</span>
+          <span className={`${chipClass} ${onReserve ? "bg-reserve-soft text-on-reserve-soft" : "bg-surface-muted text-subtle"}`}>~{gauge.fillPercent}% tank</span>
         ) : null}
       </div>
-      {tip ? <p className="mt-2 max-w-xs text-xs text-muted">{tip}</p> : null}
+      {tip ? <p className="mt-1.5 max-w-xs text-[13px] font-medium leading-[18px] text-muted">{tip}</p> : null}
       {onReserve ? (
         <a
           href="https://www.google.com/maps/search/?api=1&query=petrol+pump"
           target="_blank"
           rel="noopener noreferrer"
-          className={`${secondaryButtonClass} ${smallButtonClass} mt-4`}
+          className={`${secondaryButtonClass} ${smallButtonClass} mt-3.5`}
         >
-          Find nearest petrol pump
+          <MapPinIcon size={20} /> Find nearest petrol pump
         </a>
       ) : null}
     </section>
@@ -107,11 +116,11 @@ function OdometerCard({ vehicle }: { vehicle: VehicleSummary }) {
 
   return (
     <section className={cardClass}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">Odometer</p>
-          <p className="tabular mt-1 text-xl font-semibold text-foreground">{formatKm(odometer.odometer)}</p>
-          <p className="text-xs text-muted">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Odometer</p>
+          <p className="tabular text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-foreground"><Figure value={formatKm(odometer.odometer)} /></p>
+          <p className="text-[13px] font-medium leading-[18px] text-muted">
             {odometer.estimated
               ? `Estimated from your average · last reading ${odometer.lastReadingAt ? formatRelative(odometer.lastReadingAt) : ""}`
               : odometer.lastReadingAt
@@ -121,7 +130,7 @@ function OdometerCard({ vehicle }: { vehicle: VehicleSummary }) {
         </div>
         {!editing ? (
           <button type="button" onClick={() => setEditing(true)} className={`${secondaryButtonClass} ${smallButtonClass}`}>
-            <OdometerIcon size={16} /> Update
+            <OdometerIcon size={20} /> Update
           </button>
         ) : null}
       </div>
@@ -176,7 +185,7 @@ export default function HomePage() {
     <Page>
       <div>
         <p className="text-sm text-muted">{greeting}</p>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">{activeVehicle.name}</h1>
+        <h1 className="mt-1 font-display text-[26px] font-bold leading-8 tracking-[-0.015em] text-foreground">{activeVehicle.name}</h1>
       </div>
       <VehicleChips />
       <SyncStatus />
@@ -186,7 +195,7 @@ export default function HomePage() {
         <Notice
           tone="reserve"
           action={
-            <Link href={`/quick/reserve?id=${openReserve.id}`} className="text-sm font-semibold text-foreground underline">
+            <Link href={`/quick/reserve?id=${openReserve.id}`} className={noticeActionClass}>
               Add reading
             </Link>
           }
@@ -199,7 +208,7 @@ export default function HomePage() {
         <Notice
           tone={daysUntil(dueDocuments[0].expiresOn) < 0 ? "danger" : "info"}
           action={
-            <Link href="/documents" className="text-sm font-semibold text-foreground underline">
+            <Link href="/documents" className={noticeActionClass}>
               Documents
             </Link>
           }
@@ -215,7 +224,7 @@ export default function HomePage() {
         <Notice
           tone="info"
           action={
-            <Link href="/service" className="text-sm font-semibold text-foreground underline">
+            <Link href="/service" className={noticeActionClass}>
               Service
             </Link>
           }
@@ -231,7 +240,7 @@ export default function HomePage() {
         <Notice
           tone="info"
           action={
-            <Link href="/stats" className="text-sm font-semibold text-foreground underline">
+            <Link href="/stats" className={noticeActionClass}>
               Stats
             </Link>
           }
@@ -243,9 +252,10 @@ export default function HomePage() {
 
       {activeVehicle.openIssues.length > 0 ? (
         <Notice
-          tone="info"
+          tone="reserve"
+          icon={WrenchIcon}
           action={
-            <Link href="/service" className="text-sm font-semibold text-foreground underline">
+            <Link href="/service" className={noticeActionClass}>
               Service
             </Link>
           }
@@ -255,9 +265,9 @@ export default function HomePage() {
         </Notice>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <GaugeCard vehicle={activeVehicle} />
-        <div className="grid content-start gap-5">
+        <div className="grid content-start gap-4">
           <OdometerCard vehicle={activeVehicle} />
           <div className="grid grid-cols-2 gap-3">
             {preferences.showLastFill ? (
@@ -270,6 +280,7 @@ export default function HomePage() {
             {preferences.showReserveRange ? (
             <StatTile
               label="On reserve"
+              tone={gauge.status === "on-reserve" ? "reserve" : undefined}
               value={gauge.reserveRangeKm !== null ? `≈ ${formatNumber(gauge.reserveRangeKm, 0)} km` : "—"}
               hint={gauge.reserveRangeKm !== null ? "Range once you switch" : activeVehicle.reserveMl !== null ? "Needs your mileage first" : "Add reserve litres in Vehicles"}
             />
@@ -290,10 +301,10 @@ export default function HomePage() {
             {preferences.showLifetime ? <StatTile label="Lifetime" value={formatKmPerL(gauge.lifetimeEfficiency)} hint="Distance-weighted" /> : null}
           </div>
           {lastFill && preferences.showLastFill ? (
-            <p className="text-xs text-muted">Last fill {formatDateTime(lastFill.occurredAt)} at {formatKm(lastFill.odometer)}.</p>
+            <p className="tabular px-1 text-[13px] font-medium leading-[18px] text-muted">Last fill {formatDateTime(lastFill.occurredAt)} at {formatKm(lastFill.odometer)}.</p>
           ) : null}
-          <p className="text-xs text-muted">
-            <Link href="/guide" className="underline">How to get the most out of FuelTrack</Link>
+          <p className="px-1 text-sm">
+            <Link href="/guide" className="font-semibold text-primary underline decoration-[1.5px] underline-offset-[3px]">How to get the most out of FuelTrack</Link>
           </p>
         </div>
       </div>

@@ -28,6 +28,7 @@ import { clearFuelCache, FuelProvider, useFuel } from "@/lib/fuel-context";
 import { useSession } from "@/lib/hooks";
 import { haptic } from "@/lib/motion";
 import { supabase } from "@/lib/supabase";
+import { primaryButtonClass, reserveButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
 
 // Every screen, grouped as in the menu.
 const NAV_GROUPS = [
@@ -91,23 +92,19 @@ function Splash() {
 function ActionBar({ className = "" }: { className?: string }) {
   const { activeVehicle } = useFuel();
   const gauge = activeVehicle?.gauge;
-  // The reserve button turns orange and glows when you're close to (or on) reserve.
+  // The reserve button glows when you're close to (or on) reserve.
   const low = gauge?.status === "on-reserve" || (gauge?.kmToReserve != null && gauge.kmToReserve < 30);
   return (
     <div className={`grid grid-cols-2 gap-3 ${className}`}>
       <Link
         href="/quick/reserve"
         onClick={() => haptic()}
-        className={`flex h-14 items-center justify-center gap-2 rounded-2xl text-base font-semibold shadow-sm transition active:scale-[0.98] ${low ? "reserve-glow bg-reserve text-reserve-foreground" : "bg-accent text-accent-foreground"}`}
+        className={`${reserveButtonClass} ${low ? "reserve-glow" : ""}`}
       >
         <ReserveIcon size={20} />
         On reserve
       </Link>
-      <Link
-        href="/fill"
-        onClick={() => haptic()}
-        className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-sm transition active:scale-[0.98]"
-      >
+      <Link href="/fill" onClick={() => haptic()} className={primaryButtonClass}>
         <FuelIcon size={20} />
         Add fuel
       </Link>
@@ -121,7 +118,7 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
     <nav className="flex flex-col gap-4">
       {NAV_GROUPS.map((group) => (
         <div key={group.title}>
-          <p className="px-3 pb-1 text-xs font-medium uppercase tracking-wide text-muted">{group.title}</p>
+          <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-[0.06em] text-muted">{group.title}</p>
           <div className="flex flex-col gap-0.5">
             {(group.title === "App" && me?.isAdmin ? [...group.items, ADMIN_ITEM] : group.items).map(({ href, label, icon: Icon }) => (
               <Link
@@ -129,8 +126,8 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
                 href={href}
                 onClick={onNavigate}
                 aria-current={isActive(pathname, href) ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  isActive(pathname, href) ? "bg-surface-muted text-foreground" : "text-muted hover:text-foreground"
+                className={`flex min-h-11 items-center gap-3 rounded-full px-3 py-2.5 text-[15px] font-medium transition ${
+                  isActive(pathname, href) ? "bg-primary-soft font-semibold text-on-primary-soft" : "text-subtle hover:bg-surface-muted hover:text-foreground"
                 }`}
               >
                 <Icon size={20} />
@@ -165,7 +162,7 @@ function Drawer({ open, onClose, pathname }: { open: boolean; onClose: () => voi
   return (
     <div className={`fixed inset-0 z-40 lg:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
       <div
-        className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+        className={`absolute inset-0 bg-scrim transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
         onClick={onClose}
       />
       <aside
@@ -173,18 +170,18 @@ function Drawer({ open, onClose, pathname }: { open: boolean; onClose: () => voi
         aria-modal="true"
         aria-label="Menu"
         inert={!open}
-        className={`absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col overflow-y-auto bg-surface px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-[max(env(safe-area-inset-top),1rem)] shadow-xl transition-transform duration-300 ease-out ${
+        className={`absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col overflow-y-auto bg-surface px-4 pb-[max(env(safe-area-inset-bottom),1rem)] pt-[max(env(safe-area-inset-top),1rem)] rounded-r-3xl shadow-float transition-transform duration-300 ease-out ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between px-3">
-          <span className="flex items-center gap-2 text-lg font-bold text-foreground">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+          <span className="flex items-center gap-2 font-display text-xl font-bold tracking-[-0.01em] text-foreground">
+            <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-primary text-primary-foreground">
               <FuelIcon size={18} />
             </span>
             FuelTrack
           </span>
-          <button type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 rounded-full p-2 text-muted">
+          <button type="button" onClick={onClose} aria-label="Close menu" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-subtle hover:bg-surface-muted">
             <CloseIcon size={20} />
           </button>
         </div>
@@ -193,7 +190,7 @@ function Drawer({ open, onClose, pathname }: { open: boolean; onClose: () => voi
           <NavLinks pathname={pathname} onNavigate={onClose} />
         </div>
         <div className="mt-auto flex items-center justify-between border-t border-border px-3 pt-4">
-          <button type="button" onClick={() => void signOut(router)} className="flex items-center gap-3 text-sm font-medium text-muted">
+          <button type="button" onClick={() => void signOut(router)} className="flex min-h-11 items-center gap-3 text-[15px] font-medium text-subtle">
             <SignOutIcon size={20} /> Sign out
           </button>
           <ThemeToggle />
@@ -210,17 +207,17 @@ function TopBar({ pathname, onMenu }: { pathname: string; onMenu: () => void }) 
   const showSwitcher = vehicles.length > 1 && VEHICLE_ROUTES.includes(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface/95 px-2 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
-      <button type="button" onClick={onMenu} aria-label="Open menu" className="rounded-full p-2 text-foreground">
-        <MenuIcon size={22} />
+    <header className="sticky top-0 z-30 flex min-h-16 items-center gap-1 bg-background/95 pl-1.5 pr-3 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
+      <button type="button" onClick={onMenu} aria-label="Open menu" className="flex h-11 w-11 items-center justify-center rounded-full text-subtle hover:bg-surface-muted">
+        <MenuIcon size={20} />
       </button>
-      <span className="min-w-0 flex-1 truncate text-lg font-semibold text-foreground">{title}</span>
+      <span className="min-w-0 flex-1 truncate font-display text-xl font-bold tracking-[-0.01em] text-foreground">{title}</span>
       {showSwitcher ? (
         <select
           aria-label="Vehicle"
           value={activeVehicle?.id ?? ""}
           onChange={(event) => setActiveVehicleId(event.target.value)}
-          className="max-w-[45%] truncate rounded-full border border-border-strong bg-surface px-3 py-1.5 text-sm font-medium text-foreground"
+          className="h-11 max-w-[186px] truncate rounded-full border border-border bg-surface pl-4 pr-3 text-sm font-semibold text-foreground shadow-card"
         >
           {vehicles.map((vehicle) => (
             <option key={vehicle.id} value={vehicle.id}>{vehicle.name}</option>
@@ -251,8 +248,8 @@ function Chrome({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen lg:flex">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-surface px-4 py-6 lg:flex">
-        <Link href="/" className="flex items-center gap-2 px-3 text-lg font-bold text-foreground">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+        <Link href="/" className="flex items-center gap-2 px-3 font-display text-xl font-bold tracking-[-0.01em] text-foreground">
+          <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-primary text-primary-foreground">
             <FuelIcon size={18} />
           </span>
           FuelTrack
@@ -278,7 +275,7 @@ function Chrome({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => void signOut(router)}
-            className="flex h-9 items-center gap-2 rounded-xl border border-border-strong bg-surface px-3 text-sm font-medium text-foreground transition hover:bg-surface-muted"
+            className={`${secondaryButtonClass} ${smallButtonClass}`}
           >
             <SignOutIcon size={16} /> Sign out
           </button>
@@ -287,26 +284,27 @@ function Chrome({ children }: { children: ReactNode }) {
         <div key={pathname} className="page-slide">{children}</div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 rounded-t-3xl border-t border-card-border bg-surface shadow-docked lg:hidden">
         <ActionBar className="px-4 pt-3" />
-        <nav className="grid grid-cols-4 px-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-1">
+        <nav aria-label="Main" className="box-content grid h-16 grid-cols-4 px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5">
           {TABS.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
-              className={`flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium transition-colors ${
-                isActive(pathname, href) ? "text-foreground" : "text-muted"
+              aria-current={isActive(pathname, href) ? "page" : undefined}
+              className={`flex flex-col items-center justify-center gap-1 text-xs transition-colors ${
+                isActive(pathname, href) ? "font-bold text-foreground" : "font-medium text-muted"
               }`}
             >
-              <span className="relative flex h-7 w-12 items-center justify-center">
+              <span className={`relative flex h-8 w-[60px] items-center justify-center ${isActive(pathname, href) ? "text-on-primary-soft" : ""}`}>
                 {/* Active pill grows in behind the icon */}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-0 rounded-full bg-surface-muted transition-transform duration-300 ease-out ${
+                  className={`absolute inset-0 rounded-full bg-primary-soft transition-transform duration-300 ease-out ${
                     isActive(pathname, href) ? "scale-100" : "scale-0"
                   }`}
                 />
-                <Icon size={22} className="relative" />
+                <Icon size={20} className="relative" />
               </span>
               {label}
             </Link>
