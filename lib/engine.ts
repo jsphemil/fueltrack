@@ -383,7 +383,12 @@ export type VehicleStats = {
   avgReserveKm: number | null; // km ridden on reserve before filling
   cycles: Array<{ date: string; kmPerL: number; distance: number; type: Cycle["type"] }>;
   months: MonthStats[];
+  years: YearStats[];
 };
+
+// A calendar year: the month buckets added up (km/l stays distance-weighted).
+// allInPaise = fuel plus service visits and expenses dated that year (see addYearlyCosts).
+export type YearStats = Omit<MonthStats, "month"> & { year: string; allInPaise: number };
 
 export function monthKey(value: Date | string, tzOffsetMinutes = 0) {
   const local = new Date(time(value) - tzOffsetMinutes * 60 * 1000);
@@ -451,6 +456,20 @@ export function calculateStats(
     entry.cycleBurned += cycle.burnedMl;
   }
 
+  const years = new Map<string, YearStats & { cycleDistance: number; cycleBurned: number }>();
+  for (const month of months.values()) {
+    const year = month.month.slice(0, 4);
+    const entry = years.get(year) ?? { year, fills: 0, spendPaise: 0, volumeMl: 0, distance: 0, kmPerL: null, allInPaise: 0, cycleDistance: 0, cycleBurned: 0 };
+    entry.fills += month.fills;
+    entry.spendPaise += month.spendPaise;
+    entry.allInPaise += month.spendPaise;
+    entry.volumeMl += month.volumeMl;
+    entry.distance += month.distance;
+    entry.cycleDistance += month.cycleDistance;
+    entry.cycleBurned += month.cycleBurned;
+    years.set(year, entry);
+  }
+
   return {
     totalSpendPaise,
     totalVolumeMl,
@@ -478,7 +497,27 @@ export function calculateStats(
         ...entry,
         kmPerL: cycleBurned > 0 ? round(kmPerLitre(cycleDistance, cycleBurned)) : null,
       })),
+    years: [...years.values()]
+      .sort((a, b) => (a.year < b.year ? 1 : -1))
+      .map(({ cycleDistance, cycleBurned, ...entry }) => ({
+        ...entry,
+        kmPerL: cycleBurned > 0 ? round(kmPerLitre(cycleDistance, cycleBurned)) : null,
+      })),
   };
+}
+
+// Adds service visits and expenses to each year's all-in cost. Their dates are plain
+// calendar dates, so the year is read straight from "YYYY-MM-DD". A year with costs
+// but no fuel or riding still gets a row.
+export function addYearlyCosts(years: YearStats[], costs: Array<{ on: Date | string; paise: number }>): YearStats[] {
+  const byYear = new Map(years.map((entry) => [entry.year, { ...entry }]));
+  for (const cost of costs) {
+    const year = datePart(cost.on).slice(0, 4);
+    const entry = byYear.get(year) ?? { year, fills: 0, spendPaise: 0, volumeMl: 0, distance: 0, kmPerL: null, allInPaise: 0 };
+    entry.allInPaise += cost.paise;
+    byYear.set(year, entry);
+  }
+  return [...byYear.values()].sort((a, b) => (a.year < b.year ? 1 : -1));
 }
 
 // Reserve reading worked out at the pump. With a trip-meter reading (km since
