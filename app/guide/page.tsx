@@ -87,7 +87,7 @@ export default function GuidePage() {
             <>Add FuelTrack to your home screen (Chrome menu, then Add to Home screen). Long-press the icon for the On reserve and Add fuel shortcuts.</>,
             <>Entries you make without signal are saved on the phone and sent when you are back online.</>,
             <>The app updates itself: open it after a new version and it reloads once.</>,
-            <>Customise what Home shows in Settings. Export all your data as CSV there at any time.</>,
+            <>Customise what Home shows in Settings. Export all your data as CSV there at any time, and import that file to restore it.</>,
           ]}
         />
       </Section>
