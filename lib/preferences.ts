@@ -11,12 +11,17 @@ export const DOCUMENT_LEADS = {
 
 export type DocumentLead = keyof typeof DOCUMENT_LEADS;
 
+// Which of amount or litres Add fuel asks for first (the other is calculated).
+export const FILL_ENTRIES = ["amount", "litres"] as const;
+export type FillEntry = (typeof FILL_ENTRIES)[number];
+
 export type Preferences = {
   showLastFill: boolean;
   showReserveRange: boolean;
   showRecentMileage: boolean;
   showLifetime: boolean;
   documentLead: DocumentLead;
+  fillEntry: FillEntry;
 };
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -25,6 +30,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   showRecentMileage: true,
   showLifetime: true,
   documentLead: "standard",
+  fillEntry: "amount",
 };
 
 export const PREFERENCE_FLAGS = ["showLastFill", "showReserveRange", "showRecentMileage", "showLifetime"] as const;
@@ -35,12 +41,14 @@ export function mergePreferences(stored: unknown): Preferences {
   const flag = (key: (typeof PREFERENCE_FLAGS)[number]) =>
     typeof source[key] === "boolean" ? (source[key] as boolean) : DEFAULT_PREFERENCES[key];
   const lead = typeof source.documentLead === "string" && source.documentLead in DOCUMENT_LEADS ? (source.documentLead as DocumentLead) : DEFAULT_PREFERENCES.documentLead;
+  const fillEntry = FILL_ENTRIES.find((entry) => entry === source.fillEntry) ?? DEFAULT_PREFERENCES.fillEntry;
   return {
     showLastFill: flag("showLastFill"),
     showReserveRange: flag("showReserveRange"),
     showRecentMileage: flag("showRecentMileage"),
     showLifetime: flag("showLifetime"),
     documentLead: lead,
+    fillEntry,
   };
 }
 

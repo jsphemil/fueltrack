@@ -32,7 +32,7 @@ function FillForm() {
   const router = useRouter();
   const params = useSearchParams();
   const editId = params.get("edit");
-  const { vehicles, activeVehicle, saveEntry, refresh } = useFuel();
+  const { vehicles, activeVehicle, saveEntry, refresh, preferences } = useFuel();
   const vehicle = vehicles.find((item) => item.id === params.get("vehicle")) ?? activeVehicle;
 
   const [editing, setEditing] = useState<FuelEvent | null>(null);
@@ -146,6 +146,18 @@ function FillForm() {
   }
 
   const estimated = vehicle.gauge.odometer;
+  const byLitres = preferences.fillEntry === "litres";
+  const hint = "Fill any two of amount, price and litres. The third is calculated.";
+  const amountField = (placeholder: string, fieldHint?: string) => (
+    <Field label="Amount (₹)" hint={fieldHint}>
+      <input type="number" inputMode="decimal" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={placeholder} className={inputClass} />
+    </Field>
+  );
+  const litresField = (placeholder: string, fieldHint?: string) => (
+    <Field label="Litres" hint={fieldHint}>
+      <input type="number" inputMode="decimal" min="0" step="0.01" value={litres} onChange={(e) => setLitres(e.target.value)} placeholder={placeholder} className={inputClass} />
+    </Field>
+  );
 
   return (
     <Page narrow>
@@ -173,17 +185,14 @@ function FillForm() {
           <Field label="Odometer (km)" hint={!editing ? `Last: ${formatKm(estimated.odometer)}${estimated.estimated ? " (estimated)" : ""}` : undefined}>
             <input type="number" inputMode="decimal" min="0" step="0.1" value={odometer} onChange={(e) => setOdometer(e.target.value)} placeholder={String(Math.round(estimated.odometer / 10))} className={`${inputClass} tabular text-lg`} autoFocus={!editId} />
           </Field>
+          {/* Settings → "Add fuel starts from": the chosen field and price first, the other one calculated. */}
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Amount (₹)">
-              <input type="number" inputMode="decimal" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 300" className={`${inputClass} tabular`} />
-            </Field>
+            {byLitres ? litresField("e.g. 3.5") : amountField("e.g. 300")}
             <Field label="Price per litre (₹)">
-              <input type="number" inputMode="decimal" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 102.45" className={`${inputClass} tabular`} />
+              <input type="number" inputMode="decimal" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 102.45" className={inputClass} />
             </Field>
           </div>
-          <Field label="Litres" hint="Fill any two of amount, price and litres. The third is calculated.">
-            <input type="number" inputMode="decimal" min="0" step="0.01" value={litres} onChange={(e) => setLitres(e.target.value)} placeholder="Calculated" className={`${inputClass} tabular`} />
-          </Field>
+          {byLitres ? amountField("Calculated", hint) : litresField("Calculated", hint)}
           {preview ? <p className="tabular text-sm font-semibold text-foreground">{preview}</p> : null}
         </section>
 

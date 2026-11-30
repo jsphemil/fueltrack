@@ -2,7 +2,7 @@
 // Inputs arrive in display units (km, litres, rupees) and are returned in
 // stored integer units (see lib/units.ts).
 
-import { DOCUMENT_LEADS, PREFERENCE_FLAGS, type DocumentLead, type Preferences } from "@/lib/preferences";
+import { DOCUMENT_LEADS, FILL_ENTRIES, PREFERENCE_FLAGS, type DocumentLead, type Preferences } from "@/lib/preferences";
 import {
   amountFromVolume,
   kmToTenths,
@@ -535,6 +535,11 @@ export function parsePreferencesInput(body: Record<string, unknown> | null | und
   if (input.documentLead !== undefined) {
     if (typeof input.documentLead !== "string" || !(input.documentLead in DOCUMENT_LEADS)) return { ok: false, error: "Choose a reminder timing" };
     patch.documentLead = input.documentLead as DocumentLead;
+  }
+  if (input.fillEntry !== undefined) {
+    const entry = FILL_ENTRIES.find((value) => value === input.fillEntry);
+    if (!entry) return { ok: false, error: "Choose amount or litres" };
+    patch.fillEntry = entry;
   }
   return { ok: true, value: patch };
 }
