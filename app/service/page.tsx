@@ -2,13 +2,13 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
-import { PlusIcon } from "@/components/Icons";
-import { Field, Notice, Page, PageHeader, VehicleChips } from "@/components/ui";
+import { PlusIcon, WrenchIcon } from "@/components/Icons";
+import { Field, ListRow, Notice, Page, PageHeader, RowActions, VehicleChips } from "@/components/ui";
 import { apiRequest } from "@/lib/api";
 import { useFuel } from "@/lib/fuel-context";
-import { formatDateOnly, formatKm, formatMoney, formatServiceDue, toInputNumber } from "@/lib/format";
+import { formatDateOnly, formatKm, formatMoney, formatServiceDue, toInputNumber, toLocalDate } from "@/lib/format";
 import type { OpenIssue, ServiceKind, ServiceRecord, ServiceStatus, VehicleSummary } from "@/lib/types";
-import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
+import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass, tagClass } from "@/lib/ui";
 import { ISSUE_TITLE_MAX_LENGTH, NOTE_MAX_LENGTH, parseIssueInput, parseServiceItemInput, parseServiceRecordInput, SERVICE_NAME_MAX_LENGTH } from "@/lib/validation";
 
 // Typical intervals for a commuter bike; the owner's manual wins.
@@ -20,12 +20,6 @@ const PRESETS = [
   { name: "Spark plug", intervalKm: 10000, intervalMonths: null },
   { name: "General service", intervalKm: 3000, intervalMonths: 4 },
 ];
-
-// Today's date on this phone as "YYYY-MM-DD".
-function localToday() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-}
 
 const KIND_LABELS: Record<ServiceKind, string> = { MAINTENANCE: "Maintenance", REPAIR: "Repair" };
 
@@ -40,7 +34,7 @@ function toggle(ids: string[], id: string) {
 function IssueForm({ vehicle, onDone }: { vehicle: VehicleSummary; onDone: () => void }) {
   const { refresh } = useFuel();
   const [title, setTitle] = useState("");
-  const [notedOn, setNotedOn] = useState(localToday());
+  const [notedOn, setNotedOn] = useState(toLocalDate());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -58,12 +52,12 @@ function IssueForm({ vehicle, onDone }: { vehicle: VehicleSummary; onDone: () =>
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-4" noValidate>
       <Field label="What's wrong?">
         <input value={title} maxLength={ISSUE_TITLE_MAX_LENGTH} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Front brake squeals" className={inputClass} />
       </Field>
       <Field label="Noticed on">
-        <input type="date" value={notedOn} max={localToday()} onChange={(event) => setNotedOn(event.target.value)} className={`${inputClass} tabular`} />
+        <input type="date" value={notedOn} max={toLocalDate()} onChange={(event) => setNotedOn(event.target.value)} className={`${inputClass} tabular`} />
       </Field>
       {error ? <p className={errorTextClass}>{error}</p> : null}
       <div className="flex flex-wrap gap-2">
@@ -87,7 +81,7 @@ function ItemForm({ vehicle, item, onDone }: { vehicle: VehicleSummary; item?: S
   const [intervalKm, setIntervalKm] = useState(item?.intervalKm != null ? String(item.intervalKm) : "");
   const [intervalMonths, setIntervalMonths] = useState(item?.intervalMonths != null ? String(item.intervalMonths) : "");
   const [lastDoneKm, setLastDoneKm] = useState("");
-  const [lastDoneOn, setLastDoneOn] = useState(item ? "" : localToday());
+  const [lastDoneOn, setLastDoneOn] = useState(item ? "" : toLocalDate());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -108,7 +102,7 @@ function ItemForm({ vehicle, item, onDone }: { vehicle: VehicleSummary; item?: S
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-4" noValidate>
       {!item ? (
         <div className="flex flex-wrap gap-2">
           {PRESETS.filter((preset) => !vehicle.services.some((status) => status.name === preset.name)).map((preset) => (
@@ -143,7 +137,7 @@ function ItemForm({ vehicle, item, onDone }: { vehicle: VehicleSummary; item?: S
           <input type="number" inputMode="decimal" min="0" step="0.1" value={lastDoneKm} onChange={(event) => setLastDoneKm(event.target.value)} className={`${inputClass} tabular`} />
         </Field>
         <Field label="Last done on" hint={item ? "Blank keeps it as is" : "When it was last done"}>
-          <input type="date" value={lastDoneOn} max={localToday()} onChange={(event) => setLastDoneOn(event.target.value)} className={`${inputClass} tabular`} />
+          <input type="date" value={lastDoneOn} max={toLocalDate()} onChange={(event) => setLastDoneOn(event.target.value)} className={`${inputClass} tabular`} />
         </Field>
       </div>
       {error ? <p className={errorTextClass}>{error}</p> : null}
@@ -171,7 +165,7 @@ function RecordForm({ vehicle, initialKind, issueId, record, onSaved, onCancel }
   const { refresh } = useFuel();
   const [kind, setKind] = useState<ServiceKind>(record?.kind ?? initialKind);
   const [issueIds, setIssueIds] = useState<string[]>(record ? record.issues.map((issue) => issue.id) : issueId ? [issueId] : []);
-  const [occurredOn, setOccurredOn] = useState(record?.occurredOn.slice(0, 10) ?? localToday());
+  const [occurredOn, setOccurredOn] = useState(record?.occurredOn.slice(0, 10) ?? toLocalDate());
   const [odometerKm, setOdometerKm] = useState(record ? toInputNumber(record.odometer, 10, 1) : "");
   const [costRupees, setCostRupees] = useState(record?.costPaise != null ? String(record.costPaise / 100) : "");
   const [itemIds, setItemIds] = useState<string[]>(
@@ -203,7 +197,7 @@ function RecordForm({ vehicle, initialKind, issueId, record, onSaved, onCancel }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-4" noValidate>
       <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Type of visit">
         {(Object.keys(KIND_LABELS) as ServiceKind[]).map((option) => (
           <button key={option} type="button" role="radio" aria-checked={kind === option} onClick={() => setKind(option)} className={`${chipStyle(kind === option)} justify-center`}>
@@ -237,7 +231,7 @@ function RecordForm({ vehicle, initialKind, issueId, record, onSaved, onCancel }
       ) : null}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Date">
-          <input type="date" value={occurredOn} max={localToday()} onChange={(event) => setOccurredOn(event.target.value)} className={`${inputClass} tabular`} />
+          <input type="date" value={occurredOn} max={toLocalDate()} onChange={(event) => setOccurredOn(event.target.value)} className={`${inputClass} tabular`} />
         </Field>
         <Field label="Odometer (km)" hint={`Now about ${formatKm(vehicle.gauge.odometer.odometer)}`}>
           <input type="number" inputMode="decimal" min="0" step="0.1" value={odometerKm} onChange={(event) => setOdometerKm(event.target.value)} className={`${inputClass} tabular`} />
@@ -264,7 +258,8 @@ function RecordForm({ vehicle, initialKind, issueId, record, onSaved, onCancel }
 export default function ServicePage() {
   const { activeVehicle, refresh } = useFuel();
   const [mode, setMode] = useState<{ type: "log"; kind: ServiceKind; issueId?: string } | { type: "add" } | { type: "issue" } | { type: "edit"; id: string } | { type: "editVisit"; id: string } | null>(null);
-  const [records, setRecords] = useState<ServiceRecord[]>([]);
+  // Kept per vehicle, so switching never shows another vehicle's visits; undefined = not loaded yet.
+  const [recordsByVehicle, setRecordsByVehicle] = useState<Record<string, ServiceRecord[]>>({});
   const [filter, setFilter] = useState<ServiceKind | "ALL">("ALL");
   const [error, setError] = useState("");
   const vehicleId = activeVehicle?.id ?? null;
@@ -274,7 +269,7 @@ export default function ServicePage() {
   const load = useCallback(async (id: string) => {
     const result = await apiRequest<{ records: ServiceRecord[] }>(`/api/vehicles/${id}/service-records`);
     if (result.ok) {
-      setRecords(result.data.records);
+      setRecordsByVehicle((current) => ({ ...current, [id]: result.data.records }));
       setError("");
     } else {
       setError(result.error);
@@ -312,20 +307,22 @@ export default function ServicePage() {
 
   if (!activeVehicle) {
     return (
-      <Page narrow>
+      <Page>
         <PageHeader title="Service" />
         <p className={mutedTextClass}>Add a vehicle first.</p>
       </Page>
     );
   }
 
+  const loadedRecords = recordsByVehicle[activeVehicle.id];
+  const records = loadedRecords ?? [];
   const services = activeVehicle.services;
   const openIssues = activeVehicle.openIssues;
   const costOf = (kind: ServiceKind) => records.filter((record) => record.kind === kind).reduce((sum, record) => sum + (record.costPaise ?? 0), 0);
   const shown = filter === "ALL" ? records : records.filter((record) => record.kind === filter);
 
   return (
-    <Page narrow>
+    <Page>
       <PageHeader
         title="Service"
         subtitle={`${activeVehicle.name} · due within 100 km or 14 days gets a reminder`}
@@ -357,6 +354,7 @@ export default function ServicePage() {
         </section>
       ) : null}
 
+      <div className="grid items-start gap-4 lg:grid-cols-2">
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Open issues</h2>
@@ -372,14 +370,14 @@ export default function ServicePage() {
         ) : null}
         <ul className="mt-2 divide-y divide-border">
           {openIssues.map((issue) => (
-            <li key={issue.id} className="flex items-start justify-between gap-3 py-4">
+            <li key={issue.id} className="flex items-start justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="font-medium text-foreground">{issue.title}</p>
                 <p className="text-xs text-muted">Noticed {formatDateOnly(issue.notedOn)}</p>
               </div>
-              <div className="flex shrink-0 gap-3 text-sm">
-                <button type="button" onClick={() => setMode({ type: "log", kind: "REPAIR", issueId: issue.id })} className="font-medium text-subtle underline">Log repair</button>
-                <button type="button" onClick={() => void removeIssue(issue)} className="font-medium text-danger underline">Remove</button>
+              <div className="flex shrink-0 items-center gap-3">
+                <button type="button" onClick={() => setMode({ type: "log", kind: "REPAIR", issueId: issue.id })} className="min-h-11 text-sm font-semibold text-primary hover:underline">Log repair</button>
+                <RowActions label={issue.title} onDelete={() => void removeIssue(issue)} />
               </div>
             </li>
           ))}
@@ -404,7 +402,7 @@ export default function ServicePage() {
             mode?.type === "edit" && mode.id === status.itemId ? (
               <li key={status.itemId} className="py-4"><ItemForm vehicle={activeVehicle} item={status} onDone={() => setMode(null)} /></li>
             ) : (
-              <li key={status.itemId} className="py-4">
+              <li key={status.itemId} className="py-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-medium text-foreground">{status.name}</p>
@@ -412,19 +410,18 @@ export default function ServicePage() {
                       {intervalText(status)} · last at {formatKm(status.lastOdometer)}, {formatDateOnly(status.lastDate)}
                     </p>
                   </div>
-                  <span className={`tabular shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${status.due ? "bg-reserve-soft text-on-reserve-soft" : "bg-surface-muted text-subtle"}`}>
-                    {formatServiceDue(status)}
-                  </span>
+                  <RowActions label={status.name} onEdit={() => setMode({ type: "edit", id: status.itemId })} onDelete={() => void removeItem(status)} />
                 </div>
-                <div className="mt-2 flex gap-3 text-sm">
-                  <button type="button" onClick={() => setMode({ type: "edit", id: status.itemId })} className="font-medium text-subtle underline">Edit</button>
-                  <button type="button" onClick={() => void removeItem(status)} className="font-medium text-danger underline">Remove</button>
-                </div>
+                <span className={`${tagClass} tabular mt-1 ${status.due ? "bg-reserve-soft text-on-reserve-soft" : "bg-surface-muted text-subtle"}`}>
+                  {formatServiceDue(status)}
+                </span>
               </li>
             )
           )}
         </ul>
       </section>
+
+      </div>
 
       <section className={cardClass}>
         <div className="flex items-center justify-between gap-3">
@@ -444,7 +441,11 @@ export default function ServicePage() {
             ))}
           </div>
         ) : null}
-        {shown.length === 0 ? <p className={`mt-3 ${mutedTextClass}`}>{records.length === 0 ? "No visits logged yet." : "Nothing of this type yet."}</p> : null}
+        {!loadedRecords ? (
+          error ? null : <p className={`mt-3 ${mutedTextClass}`}>Loading...</p>
+        ) : shown.length === 0 ? (
+          <p className={`mt-3 ${mutedTextClass}`}>{records.length === 0 ? "No visits logged yet." : "Nothing of this type yet."}</p>
+        ) : null}
         <ul className="mt-2 divide-y divide-border">
           {shown.map((record) =>
             mode?.type === "editVisit" && mode.id === record.id ? (
@@ -461,23 +462,36 @@ export default function ServicePage() {
                 />
               </li>
             ) : (
-              <li key={record.id} className="flex items-start justify-between gap-3 py-4">
-                <div className="min-w-0">
-                  <p className="font-medium text-foreground">
-                    <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${record.kind === "REPAIR" ? "bg-reserve-soft text-on-reserve-soft" : "bg-surface-muted text-subtle"}`}>{KIND_LABELS[record.kind]}</span>
-                    {[...record.issues.map((issue) => issue.title), ...record.items.map((item) => item.name)].join(", ") || (record.kind === "REPAIR" ? "Repair" : "Service")}
-                  </p>
-                  <p className="tabular text-xs text-muted">
-                    {formatDateOnly(record.occurredOn)} · {formatKm(record.odometer)}
-                    {record.costPaise !== null ? ` · ${formatMoney(record.costPaise, true)}` : ""}
-                  </p>
-                  {record.note ? <p className="mt-1 text-sm text-subtle">{record.note}</p> : null}
-                </div>
-                <div className="flex shrink-0 gap-3 text-sm">
-                  <button type="button" onClick={() => setMode({ type: "editVisit", id: record.id })} className="font-medium text-subtle underline">Edit</button>
-                  <button type="button" onClick={() => void removeRecord(record)} className="font-medium text-danger underline">Delete</button>
-                </div>
-              </li>
+              <ListRow
+                key={record.id}
+                icon={WrenchIcon}
+                tone={record.kind === "REPAIR" ? "bg-reserve-soft text-on-reserve-soft" : undefined}
+                title={KIND_LABELS[record.kind]}
+                meta={`${formatDateOnly(record.occurredOn)} · ${formatKm(record.odometer)}`}
+                amount={record.costPaise !== null ? formatMoney(record.costPaise, true) : null}
+                actions={
+                  <RowActions
+                    label={`${KIND_LABELS[record.kind]}, ${formatDateOnly(record.occurredOn)}`}
+                    onEdit={() => setMode({ type: "editVisit", id: record.id })}
+                    onDelete={() => void removeRecord(record)}
+                  />
+                }
+              >
+                <dl className="mt-1.5 max-w-2xl space-y-1 text-sm text-subtle">
+                  {([
+                    ["Fixed", record.issues.map((issue) => issue.title).join(", ")],
+                    ["Serviced", record.items.map((item) => item.name).join(", ")],
+                    ["Note", record.note],
+                  ] as const).map(([term, text]) =>
+                    text ? (
+                      <div key={term}>
+                        <dt className="inline text-muted">{term}: </dt>
+                        <dd className="inline">{text}</dd>
+                      </div>
+                    ) : null
+                  )}
+                </dl>
+              </ListRow>
             )
           )}
         </ul>

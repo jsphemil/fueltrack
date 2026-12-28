@@ -1,27 +1,24 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { FormEvent, useState } from "react";
 
-import { PlusIcon } from "@/components/Icons";
-import { Field, Notice, Page, PageHeader, VehicleChips } from "@/components/ui";
+import { FuelIcon, PlusIcon, WalletIcon, WrenchIcon } from "@/components/Icons";
+import { Field, ListRow, Notice, Page, PageHeader, RowActions, VehicleChips } from "@/components/ui";
 import { apiRequest } from "@/lib/api";
+import { listCosts, sumCosts, type CostRow, type CostSource } from "@/lib/costs";
 import { useFuel } from "@/lib/fuel-context";
-import { formatDateOnly, formatMoney } from "@/lib/format";
+import { formatDateOnly, formatMoney, toLocalDate } from "@/lib/format";
+import { useCosts } from "@/lib/hooks";
 import type { Expense } from "@/lib/types";
 import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass } from "@/lib/ui";
 import { EXPENSE_CATEGORIES, NOTE_MAX_LENGTH, parseExpenseInput } from "@/lib/validation";
-
-// Today's date on this phone as "YYYY-MM-DD".
-function localToday() {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-}
 
 type ExpenseFormProps = { vehicleId: string; expense?: Expense; onSaved: () => void; onCancel: () => void };
 
 function ExpenseForm({ vehicleId, expense, onSaved, onCancel }: ExpenseFormProps) {
   const [category, setCategory] = useState<string>(expense?.category ?? "Parts");
-  const [occurredOn, setOccurredOn] = useState(expense?.occurredOn.slice(0, 10) ?? localToday());
+  const [occurredOn, setOccurredOn] = useState(expense?.occurredOn.slice(0, 10) ?? toLocalDate());
   const [amountRupees, setAmountRupees] = useState(expense ? String(expense.amountPaise / 100) : "");
   const [note, setNote] = useState(expense?.note ?? "");
   const [saving, setSaving] = useState(false);
@@ -40,7 +37,7 @@ function ExpenseForm({ vehicleId, expense, onSaved, onCancel }: ExpenseFormProps
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-4" noValidate>
       <div className="flex flex-wrap gap-2">
         {EXPENSE_CATEGORIES.map((option) => (
           <button
@@ -59,7 +56,7 @@ function ExpenseForm({ vehicleId, expense, onSaved, onCancel }: ExpenseFormProps
           <input type="number" inputMode="decimal" min="0" step="1" value={amountRupees} onChange={(event) => setAmountRupees(event.target.value)} className={`${inputClass} tabular`} />
         </Field>
         <Field label="Date">
-          <input type="date" value={occurredOn} max={localToday()} onChange={(event) => setOccurredOn(event.target.value)} className={`${inputClass} tabular`} />
+          <input type="date" value={occurredOn} max={toLocalDate()} onChange={(event) => setOccurredOn(event.target.value)} className={`${inputClass} tabular`} />
         </Field>
       </div>
       <Field label="Note (optional)" hint="What it was for, shop, policy number...">
@@ -74,53 +71,48 @@ function ExpenseForm({ vehicleId, expense, onSaved, onCancel }: ExpenseFormProps
   );
 }
 
+const FILTERS: Array<[CostSource | "all", string]> = [["all", "All"], ["fuel", "Fuel"], ["service", "Service"], ["other", "Other"]];
+
+const SOURCE_META = {
+  fuel: { icon: FuelIcon, tone: "bg-primary-soft text-on-primary-soft" },
+  service: { icon: WrenchIcon, tone: undefined },
+  other: { icon: WalletIcon, tone: undefined },
+} as const;
+
 export default function ExpensesPage() {
   const { activeVehicle } = useFuel();
+  const { data, error: loadError, reload } = useCosts(activeVehicle?.id ?? null, activeVehicle?.eventCount);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [error, setError] = useState("");
-  const vehicleId = activeVehicle?.id ?? null;
+  const [filter, setFilter] = useState<CostSource | "all">("all");
+  const [actionError, setActionError] = useState("");
+  const error = actionError || loadError;
 
-  const load = useCallback(async (id: string) => {
-    const result = await apiRequest<{ expenses: Expense[] }>(`/api/vehicles/${id}/expenses`);
-    if (result.ok) {
-      setExpenses(result.data.expenses);
-      setError("");
-    } else {
-      setError(result.error);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!vehicleId) return;
-    const timerId = window.setTimeout(() => void load(vehicleId), 0);
-    return () => window.clearTimeout(timerId);
-  }, [vehicleId, load]);
-
-  async function remove(expense: Expense) {
-    if (!window.confirm(`Delete this ${expense.category.toLowerCase()} expense of ${formatMoney(expense.amountPaise, true)}?`)) return;
-    const result = await apiRequest(`/api/expenses/${expense.id}`, { method: "DELETE" });
-    if (!result.ok) return setError(result.error);
-    if (vehicleId) void load(vehicleId);
+  async function remove(row: CostRow) {
+    if (!window.confirm(`Delete this ${row.label.toLowerCase()} expense of ${formatMoney(row.paise, true)}?`)) return;
+    const result = await apiRequest(`/api/expenses/${row.id}`, { method: "DELETE" });
+    if (!result.ok) return setActionError(result.error);
+    setActionError("");
+    void reload();
   }
 
   if (!activeVehicle) {
     return (
-      <Page narrow>
+      <Page>
         <PageHeader title="Expenses" />
         <p className={mutedTextClass}>Add a vehicle first.</p>
       </Page>
     );
   }
 
-  const total = expenses.reduce((sum, expense) => sum + expense.amountPaise, 0);
+  const costs = data ? listCosts(data) : [];
+  const shown = filter === "all" ? costs : costs.filter((row) => row.source === filter);
 
   return (
-    <Page narrow>
+    <Page>
       <PageHeader
         title="Expenses"
-        subtitle={`${activeVehicle.name} · fuel and service visits are counted separately`}
+        subtitle={`${activeVehicle.name} · fuel, service and everything else`}
         actions={
           !adding ? (
             <button type="button" onClick={() => setAdding(true)} className={primaryButtonClass}>
@@ -134,13 +126,14 @@ export default function ExpensesPage() {
 
       {adding ? (
         <section className={cardClass}>
-          <h2 className="mb-4 font-display text-xl font-bold tracking-[-0.01em] text-foreground">New expense</h2>
+          <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">New expense</h2>
+          <p className={`mb-4 mt-1 ${mutedTextClass}`}>Fills and service visits are already counted. Add anything else here.</p>
           <ExpenseForm
             key={activeVehicle.id}
             vehicleId={activeVehicle.id}
             onSaved={() => {
               setAdding(false);
-              void load(activeVehicle.id);
+              void reload();
             }}
             onCancel={() => setAdding(false)}
           />
@@ -148,44 +141,70 @@ export default function ExpensesPage() {
       ) : null}
 
       <section className={cardClass}>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">All expenses</h2>
-          {expenses.length > 0 ? <span className="tabular text-sm text-muted">Total {formatMoney(total, true)}</span> : null}
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">{filter === "all" ? "All costs" : `${FILTERS.find(([key]) => key === filter)?.[1]} costs`}</h2>
+          {shown.length > 0 ? <span className="tabular text-xl font-bold text-foreground">{formatMoney(sumCosts(shown), true)}</span> : null}
         </div>
-        {expenses.length === 0 ? (
-          <p className={`mt-3 ${mutedTextClass}`}>Nothing yet. Add parts, insurance, parking, tolls and washes to see what the vehicle really costs on the Stats page.</p>
+        {costs.length > 0 ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {FILTERS.map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={choiceClass(filter === key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {!data ? (
+          loadError ? null : <p className={`mt-3 ${mutedTextClass}`}>Loading...</p>
+        ) : shown.length === 0 ? (
+          <p className={`mt-3 ${mutedTextClass}`}>
+            {costs.length === 0
+              ? "Nothing yet. Fills and service visits show up here by themselves; add parts, insurance, parking, tolls and washes."
+              : "Nothing of this type yet."}
+          </p>
         ) : null}
         <ul className="mt-2 divide-y divide-border">
-          {expenses.map((expense) =>
-            editingId === expense.id ? (
-              <li key={expense.id} className="py-4">
-                <ExpenseForm
-                  vehicleId={activeVehicle.id}
-                  expense={expense}
-                  onSaved={() => {
-                    setEditingId(null);
-                    void load(activeVehicle.id);
-                  }}
-                  onCancel={() => setEditingId(null)}
-                />
-              </li>
-            ) : (
-              <li key={expense.id} className="flex items-start justify-between gap-3 py-4">
-                <div className="min-w-0">
-                  <p className="font-medium text-foreground">{expense.category}</p>
-                  <p className="tabular text-xs text-muted">{formatDateOnly(expense.occurredOn)}</p>
-                  {expense.note ? <p className="mt-1 text-sm text-subtle">{expense.note}</p> : null}
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="tabular font-semibold text-foreground">{formatMoney(expense.amountPaise, true)}</span>
-                  <div className="flex gap-3 text-sm">
-                    <button type="button" onClick={() => setEditingId(expense.id)} className="font-medium text-subtle underline">Edit</button>
-                    <button type="button" onClick={() => void remove(expense)} className="font-medium text-danger underline">Delete</button>
+          {shown.map((row) => {
+            const expense = row.source === "other" ? data?.expenses.find((item) => item.id === row.id) : undefined;
+            if (expense && editingId === row.id) {
+              return (
+                <li key={row.id} className="py-4">
+                  <ExpenseForm
+                    vehicleId={activeVehicle.id}
+                    expense={expense}
+                    onSaved={() => {
+                      setEditingId(null);
+                      void reload();
+                    }}
+                    onCancel={() => setEditingId(null)}
+                  />
+                </li>
+              );
+            }
+            return (
+              <ListRow
+                key={row.id}
+                {...SOURCE_META[row.source]}
+                title={row.label}
+                meta={formatDateOnly(row.on)}
+                amount={formatMoney(row.paise, true)}
+                actions={
+                  // Same width for every row, so the amounts line up.
+                  <div className="flex min-h-11 w-20 items-center justify-end">
+                    {expense ? (
+                      <RowActions label={`${row.label}, ${formatDateOnly(row.on)}`} onEdit={() => setEditingId(row.id)} onDelete={() => void remove(row)} />
+                    ) : (
+                      <Link href={row.source === "fuel" ? "/history" : "/service"} className="text-sm font-semibold text-primary hover:underline">
+                        {row.source === "fuel" ? "History" : "Service"}
+                      </Link>
+                    )}
                   </div>
-                </div>
-              </li>
-            )
-          )}
+                }
+              >
+                {row.detail ? <p className="tabular mt-1 text-sm text-subtle">{row.detail}</p> : null}
+              </ListRow>
+            );
+          })}
         </ul>
       </section>
     </Page>

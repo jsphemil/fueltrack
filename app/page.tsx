@@ -4,12 +4,14 @@ import Link from "next/link";
 import { FormEvent, useState, type ReactNode } from "react";
 
 import Gauge from "@/components/Gauge";
-import { MapPinIcon, OdometerIcon, WrenchIcon } from "@/components/Icons";
-import { Figure, Notice, Page, StatTile, SyncStatus, VehicleChips } from "@/components/ui";
+import { FuelIcon, MapPinIcon, OdometerIcon, WalletIcon, WrenchIcon } from "@/components/Icons";
+import { Figure, ListRow, Notice, Page, StatTile, SyncStatus, VehicleChips } from "@/components/ui";
+import { listCosts, sumCosts } from "@/lib/costs";
 import { confidenceTip, daysUntil, documentStage } from "@/lib/engine";
 import { useFuel } from "@/lib/fuel-context";
 import { DOCUMENT_LEADS } from "@/lib/preferences";
-import { formatDateTime, formatKm, formatKmPerL, formatLitres, formatMoney, formatNumber, formatExpiry, formatRelative, formatServiceDue } from "@/lib/format";
+import { formatDateOnly, formatKm, formatKmPerL, formatLitres, formatMoney, formatNumber, formatExpiry, formatRelative, formatServiceDue, toLocalDate } from "@/lib/format";
+import { useCosts } from "@/lib/hooks";
 import { useAnimatedNumber } from "@/lib/motion";
 import { newId } from "@/lib/outbox";
 import type { VehicleSummary } from "@/lib/types";
@@ -70,7 +72,6 @@ function GaugeCard({ vehicle }: { vehicle: VehicleSummary }) {
       </p>
       <p className="mt-1 max-w-xs text-sm text-subtle">{caption}</p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        {gauge.efficiency !== null ? <span className={`${chipClass} bg-surface-muted text-subtle`}>{formatKmPerL(gauge.efficiency)}</span> : null}
         {gauge.status === "ok" || onReserve ? (
           <span className={`${chipClass} bg-primary-soft text-on-primary-soft`}>{confidenceLabel[gauge.confidence]}</span>
         ) : null}
@@ -119,7 +120,7 @@ function OdometerCard({ vehicle }: { vehicle: VehicleSummary }) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Odometer</p>
-          <p className="tabular text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-foreground"><Figure value={formatKm(odometer.odometer)} /></p>
+          <p className="tabular text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-foreground"><Figure value={`${odometer.estimated ? "≈ " : ""}${formatKm(odometer.odometer)}`} /></p>
           <p className="text-[13px] font-medium leading-[18px] text-muted">
             {odometer.estimated
               ? `Estimated from your average · last reading ${odometer.lastReadingAt ? formatRelative(odometer.lastReadingAt) : ""}`
@@ -152,6 +153,38 @@ function OdometerCard({ vehicle }: { vehicle: VehicleSummary }) {
         </form>
       ) : null}
       {error ? <p className={`mt-2 ${errorTextClass}`}>{error}</p> : null}
+    </section>
+  );
+}
+
+// This month's spending and the latest costs. Extra information: hidden until loaded and when offline.
+function SpendingCard({ vehicle }: { vehicle: VehicleSummary }) {
+  const { data } = useCosts(vehicle.id, vehicle.eventCount);
+  const costs = data ? listCosts(data) : [];
+  if (costs.length === 0) return null;
+  const month = toLocalDate().slice(0, 7);
+
+  return (
+    <section className={cardClass}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Spent this month</h2>
+          <p className="tabular text-[28px] font-bold leading-[34px] tracking-[-0.01em] text-foreground">{formatMoney(sumCosts(costs.filter((row) => row.on.startsWith(month))), true)}</p>
+        </div>
+        <Link href="/expenses" className={`${secondaryButtonClass} ${smallButtonClass}`}>All costs</Link>
+      </div>
+      <ul className="mt-2 divide-y divide-border">
+        {costs.slice(0, 3).map((row) => (
+          <ListRow
+            key={row.id}
+            icon={{ fuel: FuelIcon, service: WrenchIcon, other: WalletIcon }[row.source]}
+            tone={row.source === "fuel" ? "bg-primary-soft text-on-primary-soft" : undefined}
+            title={row.label}
+            meta={formatDateOnly(row.on)}
+            amount={formatMoney(row.paise, true)}
+          />
+        ))}
+      </ul>
     </section>
   );
 }
@@ -269,7 +302,7 @@ export default function HomePage() {
         <GaugeCard vehicle={activeVehicle} />
         <div className="grid content-start gap-4">
           <OdometerCard vehicle={activeVehicle} />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
             {preferences.showLastFill ? (
             <StatTile
               label="Last fill"
@@ -298,16 +331,15 @@ export default function HomePage() {
               }
             />
             ) : null}
-            {preferences.showLifetime ? <StatTile label="Lifetime" value={formatKmPerL(gauge.lifetimeEfficiency)} hint="Distance-weighted" /> : null}
+            {/* Until there are more cycles than the average covers, lifetime is the same number. */}
+            {preferences.showLifetime && (gauge.validCycles > gauge.recentCycles || !preferences.showRecentMileage) ? <StatTile label="Lifetime" value={formatKmPerL(gauge.lifetimeEfficiency)} hint="Distance-weighted" /> : null}
           </div>
-          {lastFill && preferences.showLastFill ? (
-            <p className="tabular px-1 text-[13px] font-medium leading-[18px] text-muted">Last fill {formatDateTime(lastFill.occurredAt)} at {formatKm(lastFill.odometer)}.</p>
-          ) : null}
-          <p className="px-1 text-sm">
-            <Link href="/guide" className="font-semibold text-primary underline decoration-[1.5px] underline-offset-[3px]">How to get the most out of FuelTrack</Link>
-          </p>
         </div>
       </div>
+      <SpendingCard vehicle={activeVehicle} />
+      <p className="px-1 text-sm">
+        <Link href="/guide" className="font-semibold text-primary underline decoration-[1.5px] underline-offset-[3px]">How to get the most out of FuelTrack</Link>
+      </p>
     </Page>
   );
 }

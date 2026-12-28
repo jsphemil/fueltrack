@@ -75,6 +75,7 @@ ride before you hit reserve, from reserve moments, fills and odometer readings.
 * Phone navigation: top bar (menu button, title, vehicle switcher), menu with every screen, 4 bottom tabs, slide transitions (clipped so pages always fit the screen), haptics; on desktop, Sign out at the top right
 * Gauge confidence tip under the confidence label: what to log (odometer, reserve cycles) to reach high confidence
 * Home "Average mileage" tile (was "Recent mileage"): says how many cycles it averages and shows the latest cycle's km/l, matching History
+* Desktop polish: sidebar that always fits the window, one page width and header, the same Edit/Delete controls everywhere, estimates marked, Expenses lists fuel and service costs too, tidier Home, Vehicles and Service history
 * History flags a cycle 30%+ off the vehicle's usual mileage (median of its other cycles, needs 3+): "Looks off, check the reserve marks". Flag only, averages unchanged
 
 ---

@@ -28,7 +28,7 @@ import { clearFuelCache, FuelProvider, useFuel } from "@/lib/fuel-context";
 import { useSession } from "@/lib/hooks";
 import { haptic } from "@/lib/motion";
 import { supabase } from "@/lib/supabase";
-import { primaryButtonClass, reserveButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
+import { iconButtonClass, primaryButtonClass, reserveButtonClass, smallButtonClass } from "@/lib/ui";
 
 // Every screen, grouped as in the menu.
 const NAV_GROUPS = [
@@ -61,6 +61,8 @@ const NAV_GROUPS = [
 ];
 // Shown in the App group only to admins (the server checks again on every request).
 const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: AdminIcon };
+// Reading pages: small links under the desktop menu instead of full rows.
+const READING_ROUTES = ["/guide", "/about", "/privacy"];
 const NAV = [...NAV_GROUPS.flatMap((group) => group.items), ADMIN_ITEM];
 // Bottom tabs on phones; every other screen is in the menu.
 const TABS = NAV.filter((item) => ["/", "/history", "/stats", "/vehicles"].includes(item.href));
@@ -89,7 +91,7 @@ function Splash() {
   );
 }
 
-function ActionBar({ className = "" }: { className?: string }) {
+function ActionBar({ className = "", buttonClass = "" }: { className?: string; buttonClass?: string }) {
   const { activeVehicle } = useFuel();
   const gauge = activeVehicle?.gauge;
   // The reserve button glows when you're close to (or on) reserve.
@@ -99,12 +101,12 @@ function ActionBar({ className = "" }: { className?: string }) {
       <Link
         href="/quick/reserve"
         onClick={() => haptic()}
-        className={`${reserveButtonClass} ${low ? "reserve-glow" : ""}`}
+        className={`${reserveButtonClass} ${buttonClass} ${low ? "reserve-glow" : ""}`}
       >
         <ReserveIcon size={20} />
         On reserve
       </Link>
-      <Link href="/fill" onClick={() => haptic()} className={primaryButtonClass}>
+      <Link href="/fill" onClick={() => haptic()} className={`${primaryButtonClass} ${buttonClass}`}>
         <FuelIcon size={20} />
         Add fuel
       </Link>
@@ -112,21 +114,28 @@ function ActionBar({ className = "" }: { className?: string }) {
   );
 }
 
-function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+function NavLinks({ pathname, onNavigate, compact = false }: { pathname: string; onNavigate?: () => void; compact?: boolean }) {
   const { me } = useFuel();
+  const groups = NAV_GROUPS.map((group) => ({
+    title: group.title,
+    items: [
+      ...group.items.filter((item) => !compact || !READING_ROUTES.includes(item.href)),
+      ...(group.title === "App" && me?.isAdmin ? [ADMIN_ITEM] : []),
+    ],
+  }));
   return (
     <nav className="flex flex-col gap-4">
-      {NAV_GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.title}>
           <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-[0.06em] text-muted">{group.title}</p>
           <div className="flex flex-col gap-0.5">
-            {(group.title === "App" && me?.isAdmin ? [...group.items, ADMIN_ITEM] : group.items).map(({ href, label, icon: Icon }) => (
+            {group.items.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
                 onClick={onNavigate}
                 aria-current={isActive(pathname, href) ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-3 rounded-full px-3 py-2.5 text-[15px] font-medium transition ${
+                className={`flex items-center gap-3 rounded-full px-3 text-[15px] font-medium transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${compact ? "min-h-10" : "min-h-11"} ${
                   isActive(pathname, href) ? "bg-primary-soft font-semibold text-on-primary-soft" : "text-subtle hover:bg-surface-muted hover:text-foreground"
                 }`}
               >
@@ -137,6 +146,15 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
           </div>
         </div>
       ))}
+      {compact ? (
+        <div className="flex gap-4 px-3 text-[13px] font-medium text-muted">
+          {NAV.filter((item) => READING_ROUTES.includes(item.href)).map(({ href, label }) => (
+            <Link key={href} href={href} aria-current={isActive(pathname, href) ? "page" : undefined} className="py-1 hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground">
+              {label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
     </nav>
   );
 }
@@ -247,20 +265,27 @@ function Chrome({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen lg:flex">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-surface px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-surface px-4 pt-5 lg:flex">
         <Link href="/" className="flex items-center gap-2 px-3 font-display text-xl font-bold tracking-[-0.01em] text-foreground">
           <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-primary text-primary-foreground">
             <FuelIcon size={18} />
           </span>
           FuelTrack
         </Link>
-        <div className="mt-8">
-          <NavLinks pathname={pathname} />
+        <ActionBar className="mt-5 grid-cols-1! gap-2!" buttonClass={smallButtonClass} />
+        {/* Only the menu scrolls, so the buttons and the account row stay on screen in short windows. */}
+        <div className="-mx-4 mt-3 min-h-0 flex-1 overflow-y-auto px-4 py-2 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+          <NavLinks pathname={pathname} compact />
         </div>
-        <ActionBar className="mt-8 grid-cols-1!" />
-        <div className="mt-auto flex items-center justify-between px-3 pt-6">
-          <span className="truncate text-sm text-muted">{me?.name ?? me?.email ?? ""}</span>
+        <div className="-mx-4 flex items-center gap-1 border-t border-border py-2.5 pl-7 pr-3">
+          <div className="min-w-0 flex-1">
+            {me?.name ? <p className="truncate text-sm font-semibold text-foreground">{me.name}</p> : null}
+            <p className="truncate text-xs text-muted" title={me?.email ?? undefined}>{me?.email ?? ""}</p>
+          </div>
           <ThemeToggle />
+          <button type="button" onClick={() => void signOut(router)} aria-label="Sign out" title="Sign out" className={iconButtonClass}>
+            <SignOutIcon size={20} />
+          </button>
         </div>
       </aside>
 
@@ -269,17 +294,6 @@ function Chrome({ children }: { children: ReactNode }) {
 
       {/* overflow-x-clip: the slide-in must never make the page wider than the screen (phones zoom out to fit). */}
       <main className="min-w-0 flex-1 overflow-x-clip pb-44 lg:pb-12">
-        {/* Desktop: who is signed in and Sign out, top right. Phones have it in the menu. */}
-        <div className="hidden items-center justify-end gap-3 px-6 pt-4 lg:flex">
-          <span className="truncate text-sm text-muted">{me?.email ?? ""}</span>
-          <button
-            type="button"
-            onClick={() => void signOut(router)}
-            className={`${secondaryButtonClass} ${smallButtonClass}`}
-          >
-            <SignOutIcon size={16} /> Sign out
-          </button>
-        </div>
         {/* Keyed by screen so each new screen slides in. */}
         <div key={pathname} className="page-slide">{children}</div>
       </main>

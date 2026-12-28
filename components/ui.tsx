@@ -2,19 +2,21 @@
 
 import type { ReactNode } from "react";
 
-import { CheckIcon, InfoIcon, ReserveIcon } from "@/components/Icons";
+import Link from "next/link";
+
+import { CheckIcon, InfoIcon, PencilIcon, ReserveIcon, TrashIcon } from "@/components/Icons";
 import { useFuel } from "@/lib/fuel-context";
 import { removeQueued } from "@/lib/outbox";
-import { cardClass, choiceClass, hintClass, labelClass } from "@/lib/ui";
+import { cardClass, choiceClass, hintClass, iconButtonClass, labelClass } from "@/lib/ui";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3">
+    <header className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
       <div className="min-w-0">
         <h1 className="page-title font-display text-[26px] font-bold leading-8 tracking-[-0.015em] text-foreground">{title}</h1>
         {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap gap-2 lg:shrink-0">{actions}</div> : null}
     </header>
   );
 }
@@ -39,9 +41,11 @@ export function Bullets({ items }: { items: ReactNode[] }) {
   );
 }
 
-export function Page({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {
+// Every screen with the menu shares one width, so titles stay put between screens.
+// narrow: centred column for the focused flows. reading: text pages with a readable line length.
+export function Page({ children, narrow = false, reading = false }: { children: ReactNode; narrow?: boolean; reading?: boolean }) {
   return (
-    <div className={`stagger mx-auto w-full ${narrow ? "max-w-xl" : "max-w-5xl"} space-y-4 px-4 pt-4 sm:px-6 sm:pt-10`}>
+    <div className={`stagger mx-auto w-full ${narrow ? "max-w-xl" : "max-w-5xl"} ${reading ? "[&>*]:max-w-3xl" : ""} space-y-4 px-4 pt-4 sm:px-6 sm:pt-10`}>
       {children}
     </div>
   );
@@ -119,6 +123,63 @@ export function StatTile({ label, value, hint, tone }: { label: string; value: R
       <p className={`tabular text-[28px] font-bold leading-[34px] tracking-[-0.01em] ${reserve ? "" : "text-foreground"}`}><Figure value={value} /></p>
       {hint ? <p className={`tabular text-[13px] font-medium leading-[18px] ${reserve ? "" : "text-muted"}`}>{hint}</p> : null}
     </div>
+  );
+}
+
+// Edit and Delete for one list entry. label names the entry for screen readers.
+export function RowActions({ label, onEdit, editHref, onDelete }: { label: string; onEdit?: () => void; editHref?: string; onDelete: () => void }) {
+  return (
+    <div className="-mr-2 flex shrink-0">
+      {editHref ? (
+        <Link href={editHref} aria-label={`Edit ${label}`} title="Edit" className={iconButtonClass}>
+          <PencilIcon size={20} />
+        </Link>
+      ) : onEdit ? (
+        <button type="button" onClick={onEdit} aria-label={`Edit ${label}`} title="Edit" className={iconButtonClass}>
+          <PencilIcon size={20} />
+        </button>
+      ) : null}
+      <button type="button" onClick={onDelete} aria-label={`Delete ${label}`} title="Delete" className={`${iconButtonClass} hover:text-danger!`}>
+        <TrashIcon size={20} />
+      </button>
+    </div>
+  );
+}
+
+// A cost or visit in a list: icon tile, title, small print, amount on the right.
+export function ListRow({
+  icon: Icon,
+  tone = "bg-surface-muted text-subtle",
+  title,
+  meta,
+  amount,
+  actions,
+  children,
+}: {
+  icon: (props: { size?: number }) => ReactNode;
+  tone?: string;
+  title: ReactNode;
+  meta: ReactNode;
+  amount?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="flex flex-wrap items-start gap-x-3.5 py-3">
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] ${tone}`}>
+        <Icon size={20} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-base font-semibold leading-[22px] text-foreground">{title}</p>
+        <p className="tabular text-sm leading-5 text-muted">{meta}</p>
+      </div>
+      <div className="flex shrink-0 flex-col items-end sm:min-h-11 sm:flex-row sm:items-center sm:gap-3">
+        {amount ? <span className="tabular font-semibold text-foreground">{amount}</span> : null}
+        {actions}
+      </div>
+      {/* Its own line, so long notes get the full width on phones. */}
+      {children ? <div className="w-full pl-[58px]">{children}</div> : null}
+    </li>
   );
 }
 

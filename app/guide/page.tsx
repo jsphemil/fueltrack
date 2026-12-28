@@ -4,7 +4,7 @@ import { Bullets as Steps, Page, PageHeader, TextSection as Section } from "@/co
 
 export default function GuidePage() {
   return (
-    <Page narrow>
+    <Page reading>
       <PageHeader title="Guide" subtitle="How to get the most out of FuelTrack" />
 
       <Section title="What FuelTrack does">
@@ -75,7 +75,7 @@ export default function GuidePage() {
       <Section title="Know what it really costs">
         <Steps
           items={[
-            <>Log service and repair costs on the Service page, and everything else (parts, insurance, parking, tolls, washes) under <Link href="/expenses" className="underline">Expenses</Link>.</>,
+            <>Log service and repair costs on the Service page, and everything else (parts, insurance, parking, tolls, washes) under <Link href="/expenses" className="underline">Expenses</Link>. Expenses lists them all together with your fills.</>,
             <><Link href="/stats" className="underline">Stats</Link> adds fuel, service and expenses into a cost of ownership with an all-in cost per km.</>,
           ]}
         />
