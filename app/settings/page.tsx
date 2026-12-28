@@ -204,10 +204,11 @@ export default function SettingsPage() {
   }
 
   return (
-    <Page narrow>
+    <Page>
       <PageHeader title="Settings" subtitle={me?.email ?? undefined} />
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
+      <div className="space-y-4 lg:columns-2 lg:gap-4 [&>section]:break-inside-avoid">
       <section className={cardClass}>
         <h2 className="font-display text-xl font-bold tracking-[-0.01em] text-foreground">Profile</h2>
         <form onSubmit={saveName} className="mt-4 flex gap-2" noValidate>
@@ -355,6 +356,7 @@ export default function SettingsPage() {
           <Link href="/about" className="underline">About</Link>
         </p>
       </section>
+      </div>
     </Page>
   );
 }

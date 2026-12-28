@@ -15,7 +15,7 @@ export default function PrivacyPage() {
   const email = <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a>;
 
   return (
-    <Page narrow>
+    <Page reading>
       <PageHeader title="Privacy policy" subtitle={`Effective ${EFFECTIVE_DATE}`} />
 
       <TextSection title="In short">

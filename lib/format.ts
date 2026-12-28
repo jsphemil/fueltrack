@@ -32,6 +32,11 @@ export function formatDate(value: string | Date) {
   return new Date(value).toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric" });
 }
 
+// The calendar date on this device as "YYYY-MM-DD" (today by default).
+export function toLocalDate(value: Date = new Date()) {
+  return new Date(value.getTime() - value.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
 // A calendar date stored as UTC midnight (e.g. a document expiry date).
 export function formatDateOnly(value: string) {
   return new Date(value).toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

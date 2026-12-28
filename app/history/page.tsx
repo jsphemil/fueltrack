@@ -1,15 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
-import { AlertIcon, FuelIcon, OdometerIcon, PencilIcon, ReserveIcon, TrashIcon } from "@/components/Icons";
-import { Notice, Page, PageHeader, SyncStatus, VehicleChips } from "@/components/ui";
+import { AlertIcon, FuelIcon, OdometerIcon, ReserveIcon } from "@/components/Icons";
+import { Notice, Page, PageHeader, RowActions, SyncStatus, VehicleChips } from "@/components/ui";
 import { apiRequest } from "@/lib/api";
 import { useFuel } from "@/lib/fuel-context";
 import { formatDateTime, formatKm, formatKmPerL, formatLitres, formatMoney, toInputNumber } from "@/lib/format";
 import type { FuelEvent, TimelineCycle } from "@/lib/types";
-import { cardClass, errorTextClass, iconButtonClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, tagClass } from "@/lib/ui";
+import { cardClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, tagClass } from "@/lib/ui";
 import { STARTING_POINT_LABEL } from "@/lib/labels";
 
 const KIND_META = {
@@ -130,20 +129,12 @@ function EventRow({ event, onChanged }: { event: FuelEvent; onChanged: () => voi
             </div>
           </div>
           {!editing ? (
-            <div className="-mr-2 -mt-1.5 flex">
-              {event.kind === "FILL" && !isStart ? (
-                <Link href={`/fill?edit=${event.id}&vehicle=${event.vehicleId}`} aria-label={`Edit ${label}`} className={iconButtonClass}>
-                  <PencilIcon size={20} />
-                </Link>
-              ) : event.kind !== "FILL" ? (
-                <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${label}`} className={iconButtonClass}>
-                  <PencilIcon size={20} />
-                </button>
-              ) : null}
-              <button type="button" onClick={() => void remove()} aria-label={`Delete ${label}`} className={`${iconButtonClass} hover:text-danger!`}>
-                <TrashIcon size={20} />
-              </button>
-            </div>
+            <RowActions
+              label={label}
+              editHref={event.kind === "FILL" && !isStart ? `/fill?edit=${event.id}&vehicle=${event.vehicleId}` : undefined}
+              onEdit={event.kind !== "FILL" ? () => setEditing(true) : undefined}
+              onDelete={() => void remove()}
+            />
           ) : null}
         </div>
         {editing ? (

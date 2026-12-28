@@ -3,14 +3,14 @@
 import { FormEvent, useState } from "react";
 
 import { PlusIcon } from "@/components/Icons";
-import { Field, Notice, Page, PageHeader } from "@/components/ui";
+import { Field, Notice, Page, PageHeader, RowActions } from "@/components/ui";
 import { apiRequest } from "@/lib/api";
 import { daysUntil, documentStage } from "@/lib/engine";
 import { useFuel } from "@/lib/fuel-context";
 import { DOCUMENT_LEADS } from "@/lib/preferences";
 import { formatDateOnly, formatExpiry } from "@/lib/format";
 import type { VehicleDocument } from "@/lib/types";
-import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass } from "@/lib/ui";
+import { cardClass, choiceClass, errorTextClass, inputClass, mutedTextClass, primaryButtonClass, secondaryButtonClass, smallButtonClass, tagClass } from "@/lib/ui";
 import { DOCUMENT_KINDS, NOTE_MAX_LENGTH, parseDocumentInput } from "@/lib/validation";
 
 const KIND_HINTS: Record<string, string> = {
@@ -47,7 +47,7 @@ function DocumentForm({ document, onDone }: { document?: VehicleDocument; onDone
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-5" noValidate>
       <div>
         <span className="mb-1.5 block text-sm font-medium text-subtle">Document</span>
         <div className="flex flex-wrap gap-2">
@@ -119,7 +119,7 @@ export default function DocumentsPage() {
   }
 
   return (
-    <Page narrow>
+    <Page>
       <PageHeader
         title="Documents"
         subtitle={`Get reminded ${leadDays.join(" and ")} days before anything expires. Change this in Settings.`}
@@ -148,6 +148,7 @@ export default function DocumentsPage() {
         </section>
       ) : null}
 
+      <div className="grid items-start gap-4 md:grid-cols-2">
       {documents.map((document) => {
         if (mode?.type === "edit" && mode.id === document.id) {
           return (
@@ -168,19 +169,20 @@ export default function DocumentsPage() {
                 <p className="text-sm text-muted">{owner} · valid until {formatDateOnly(document.expiresOn)}</p>
                 {document.note ? <p className="mt-1 truncate text-sm text-subtle">{document.note}</p> : null}
               </div>
-              <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${stage ? stageTone[stage] : "bg-surface-muted text-muted"}`}>
-                {formatExpiry(daysLeft)}
-              </span>
+              <RowActions label={`${document.kind}, ${owner}`} onEdit={() => setMode({ type: "edit", id: document.id })} onDelete={() => void remove(document)} />
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" onClick={() => setMode({ type: "edit", id: document.id })} className={`${secondaryButtonClass} ${smallButtonClass}`}>
-                {stage ? "Renewed? Update date" : "Edit"}
-              </button>
-              <button type="button" onClick={() => void remove(document)} className={`${secondaryButtonClass} ${smallButtonClass} text-danger!`}>Delete</button>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <span className={`${tagClass} ${stage ? stageTone[stage] : "bg-surface-muted text-subtle"}`}>{formatExpiry(daysLeft)}</span>
+              {stage ? (
+                <button type="button" onClick={() => setMode({ type: "edit", id: document.id })} className={`${secondaryButtonClass} ${smallButtonClass}`}>
+                  Renewed? Update date
+                </button>
+              ) : null}
             </div>
           </section>
         );
       })}
+      </div>
     </Page>
   );
 }

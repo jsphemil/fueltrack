@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <Page narrow>
+    <Page reading>
       <PageHeader title="About FuelTrack" subtitle="The fuel gauge your bike doesn't have." />
 
       <TextSection title="What it is">

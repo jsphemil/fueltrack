@@ -51,8 +51,14 @@ app was considered and dropped (crowded market, name clashes).
   petrol pump button while on reserve.
 - **Navigation (phones):** top bar with a menu button on every screen, the screen title and a vehicle
   switcher; slide-out menu with every screen grouped Fuel / Vehicle / App, theme and sign out; bottom
-  tabs Home, History, Stats, Vehicles. Screens slide in; short haptics on key buttons. Desktop keeps
-  the sidebar with the same groups. All in `components/AppShell.tsx`.
+  tabs Home, History, Stats, Vehicles. Screens slide in; short haptics on key buttons. Desktop has a
+  sidebar: On reserve and Add fuel on top, the menu (the only part that scrolls), account and Sign out
+  at the bottom. All in `components/AppShell.tsx`.
+- **Layout rules (desktop):** every screen with the menu uses the same `Page` width; `reading` is for
+  text pages, `narrow` only for the focused flows (fill, reserve, onboarding). Edit/Delete is always
+  `RowActions`, lists of costs and visits use `ListRow`, estimated readings carry "≈".
+- **Expenses** lists fills, service visits and other expenses together (`lib/costs.ts`); only the
+  `Expense` rows are edited there. Its total must equal cost of ownership on Stats (`tests/costs.test.ts`).
 - **Account:** Forgot password on sign-in sends a Supabase reset email; `/reset-password` sets the
   new password. Needs `https://fueltrack-five.vercel.app/**` in Supabase Redirect URLs (set).
   **Delete account** (Settings, `DELETE /api/account`) removes the `User` row (data cascades) and the
